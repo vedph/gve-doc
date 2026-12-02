@@ -88,13 +88,13 @@ As for any operation which does not alter the text, this is an _annotation_ oper
 
 > Here we count 7 characters in the space corresponding to the indent in the second line. Anyway, `tw` is just the _average_ character width; and many characters, like spaces or `i`, are much smaller than others. So a good guess for the indent is `5tw`. You can then visually adjust the value by looking at the rendition.
 
-✏️ **Guided Work**
+✏️ (1) **Guided Work**
 
 1. **click the "operations" tab** to select it.
 2. **click "add new operation"** at the top right (or press Alt+Shift+N). The operation editor opens.
 3. in the editor, **pick the "annotate" type and enter coordinates**. The "at" and "run" coordinates represent the operation target: in this case, the text to annotate. "At" is the character numeric ID: each character has one: look at the small numbers below each character in base text. "Run" is the number of characters to target starting from "At". For indents, conventionally we only target the first character of the text (because indents are set once for the whole text): so here we just enter 1 for both "at" and "run". When you enter coordinates, a small context is displayed in the context "peeper" next to them.
 
-   ⚙️ Note that when new characters are added to the text (by add/replace operations) they get new unique numeric IDs. So character IDs coincide with their positions only for base text; later, characters are inserted into it with their own numbers, thus breaking the progressive numeric sequence. This is not an issue, because the ID is an identifier and as such it has no intrinsic meaning. Yet it is worth noting, because users might assume that numbers refer to positions.
+   ⚙️ Note that when new characters are added to the text (by add/replace operations) they get new unique numeric IDs. So character IDs coincide with their positions only for base text. Later, characters are inserted into it with their own numbers, thus breaking the progressive numeric sequence. This is not an issue, because the ID is an _identifier_ and as such it has no intrinsic meaning. Yet it is worth noting, because users might assume that numbers refer to positions.
 
 4. **add an operation feature for indents** using the "add feature button" (or pressing Alt+Shift+F). The operation feature editor opens.
 5. **pick the char offsets feature** in name. You can scroll the list of features or type some characters to filter it (usually this is quicker).
@@ -110,7 +110,7 @@ As for any operation which does not alter the text, this is an _annotation_ oper
 
 - ▶️ (2) add comma after `ſich`. Given that the convention is having a space before punctuation, we also add a space before the added comma.
 
-✏️ **Guided Work**
+✏️ (2) **Guided Work**
 
 1. **add a new operation**; the operation editor opens. Set type="add-after", "at"=`103`, "run"=`1`, value=` ,` (space + comma).
 2. **add operation features**:
@@ -130,7 +130,7 @@ Look at the last output in map, "v1 > v2". The orange characters are those affec
 
 - ▶️ (3) replace `ſ` with `ß`. Note that this change is the source for another document, N7.
 
-✏️ **Guided Work**
+✏️ (3) **Guided Work**
 
 1. **add a new operation**; the operation editor opens. Set type="replace", "at"=`269`, "run"=`1`, value=`ß`.
 2. **add operation features**:
@@ -154,7 +154,7 @@ Hovering the mouse on text shows at the bottom details about all metadata inject
 
 - ▶️ (4) Goethe literally rewrites `ß` over the `ß` written by Riemer to confirm the change. So, again this is a replacement operation, where the new value is equal to the old one. 💡 This means that in the end the resulting text does not change; but we encode it because _we are reconstructing a process_, not just a text. The text is a byproduct of the process. In this process, we must encode the action of Goethe who confirmed the change by his secretary. Goethe re-wrote the letter; and we are encoding right that. Additionally, that process left traces on paper, as the letter was overwritten, by a different hand and with a different color. In the highly diplomatic context of VEdition we want to preserve visual information, too. This will allow us to reproduce it in text rendition when displaying it.
 
-✏️ **Guided Work**
+✏️ (4) **Guided Work**
 
 1. **add a new operation**; the operation editor opens. Set type="replace", "at"=`484`, "run"=`1`, value=`ß`.
 2. **add operation features**:
@@ -176,13 +176,13 @@ Here is the rendition result with the offsets in place:
 
 - ▶️ (5) delete `,` after `vergebens` with a vertical stroke on it. Note that this proposal was rejected in later documents N7 and A1.
 
-✏️ **Guided Work**
+✏️ (5) **Guided Work**
 
 1. **add a new operation**; the operation editor opens. Set type="delete", "at"=`181`, "run"=`2`. Value is empty: being a deletion, no new text is to be defined. Note that as usual punctuation is preceded by space, so here we delete space + comma, not just comma; otherwise we would end up with an extra trailing space.
 2. **add operation features**:
    - log = `delete ',' after 'vergebens'`.
    - foreground color = blue.
-   - hints = `vertical-stroke`. This deletion is visually represented in the text by a vertical stroke on the comma. That's the visual counterpart of the operation in our document. ⚠️ Once you select the `vertical-stroke` hint from the list of values, click the `+` button next to it. This is because an operation can have multiple hints, so you might want to select several hints and repeatedly add them in the feature value, separated by spaces.
+   - hints = `vertical-stroke`. This deletion is visually represented in the text by a vertical stroke on the comma. That's the visual counterpart of the operation in our document. ⚠️ Once you select the `vertical-stroke` hint from the list of values, click the `+` button next to it. This is because an operation can have multiple hints; so, you might want to select several hints and repeatedly add them in the feature value, separated by spaces.
    - displaced hint span = `182x1`. This feature allows to "displace" the hint using as reference text for its position a different span, here `182x1`. Without this feature, the hint would be placed relative to the targeted text, i.e. `181x2` (space + comma) and would thus approximately appear between these two characters (=to the left of the comma); instead, we want it relative to the comma only so that it overwrites it (whence 182 by 1 character).
    - hint X scale = `6`. As a general rule, 💡 _the hint sign not only is positioned relative to the reference text; it is also sized as its imaginary bounding rectangle_. So, in case of extremely narrow characters like a comma, a vertical line would be sized so thin that it would become invisible. To compensate for this, we add a 600% horizontal scale to the hint (here the line). This way it becomes visible and sized as in the document.
    - reason = proposal.
@@ -191,7 +191,7 @@ Here is the rendition result with the offsets in place:
 
 - ▶️ (6) replace `;` with `.` after `Zucht`. Again, this proposal was rejected in N7 and A1.
 
-✏️ **Guided Work**
+✏️ (6) **Guided Work**
 
 1. **add a new operation**; the operation editor opens. Set type="delete", "at"=`239`, "run"=`1`, value=`.`. Note that as usual punctuation is preceded by space, so here we delete space + comma, not just comma; otherwise we would end up with an extra trailing space.
 2. **add operation features**:
@@ -203,6 +203,8 @@ Here is the rendition result with the offsets in place:
    - rejected source of = `N7 A1`.
 
 - ▶️ (7) add `˘` (a _breve_ sign) above the `i` of `iſt` to mean that metrically this is a weak position.
+
+✏️ (7) **Guided Work**
 
 1. **add a new operation**; the operation editor opens. Set type="annotate", "at"=`288`, "run"=`1`. Note that as usual punctuation is preceded by space, so here we delete space + comma, not just comma; otherwise we would end up with an extra trailing space.
 2. **add operation features**:
@@ -224,7 +226,7 @@ So here we need to assign operations to hands as follows:
 - 4 = Goethe
 - 5-6 = Riemer 2
 
-✏️ **Guided Work**
+✏️ (8) **Guided Work**
 
 1. in the operations toolbar above their list, click in the "operations" textbox (next to the "batch" button) and type `2-3`. This means we are going to edit all the operations in this range. Then click the people icon to open the batch sources editor. A new editor opens below.
 2. in "ID" pick `Riemer 1`: this is the hand identifier.
@@ -252,7 +254,7 @@ Operations have their own DSL (domain specific language): a special syntax which
 
 You can get the plain text for your snapshot from the editor using two buttons:
 
-- base text: click the "copy" button next to the set text button in the base text tab. The result is:
+- **base text**: click the "copy" button next to the set text button in the base text tab. The result is:
 
 ```txt
 4.
@@ -266,7 +268,7 @@ Schön iſt das Land , doch ach ! Fauſtinen find’ ich nicht wieder ,
 Das iſt Italien nicht mehr , das ich mit Schmerzen verließ.
 ```
 
-- operations: click the "copy operations DSL" button in the toolbar above the operations list. The result is:
+- **operations**: click the "copy operations DSL" button in the toolbar above the operations list. The result is:
 
 ```txt
 1×1: [r_char-offsets="1:x=13.5tw 4:y=1th 61:x=5tw,y=1th 124:y=1th 184:x=5tw,y=1th 241:y=1th 300:x=5tw,y=1th 356:y=1th 423:x=5tw,y=1th"]
