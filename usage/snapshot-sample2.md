@@ -66,23 +66,27 @@ This word processor text summarizes the text appearance:
 
 ### Indents
 
-- 📐 the **first operation** only reflects the print layout, where each even line has been printed with an indent. This alteration is just a way to encode it as base text is plain text only. So, the operation only reflects the typesetter's work and does not belong to Riemer. Yet, to avoid redundant stages, conventionally we never assign a separate stage to indents, which, when present (as typical in print), always belong to the first operation in the snapshot.
+- 📐 the **first operation** only reflects the print layout, where each even line is indented. This alteration is just a way to encode it, as the base text is plain text only. So, the operation only reflects the typesetter's work and does not belong to Riemer. Yet, to avoid redundant stages, conventionally we never assign a separate stage to indents, which, when present (as typical in print), always belong to the first operation in the snapshot.
 
-As for any operation which does not alter the text, this is an _annotation_ operation. Such an operation type only carries features, i.e. metadata; in this case, the only feature needed is that encoding indents, named `r_char-offsets`. This is a [rendition feature](../model/rendition#rendition-features), i.e. a feature representing visual aspects. All such features have a name prefixed with `r_`.
+As for any operation which does not alter the text, this is an _annotation_ operation. This operation type only carries _features_, i.e. metadata. In this case, the only feature needed is for encoding indents, named `r_char-offsets`. This is a [rendition feature](../model/rendition#rendition-features), i.e. a feature representing visual aspects. All rendition features have their name prefixed with `r_`.
 
 - ▶️ (1) indent: add various horizontal offsets to specified characters and a constant vertical offset to all lines (to widen the space between lines as we want to reflect the actual print layout): the printed number, which is horizontally centered and thus has a larger offset; and each character starting an even line.
 
 > Note that character offsets are multiple in this feature value. Each offset format is `ID:y=...,x=...` (where we can specify only `x`, only `y`, or both, in any order), where `ID`=target character ID, `y`=vertical offset to add to the computed character baseline (negative=up, positive=down), `x`=X offset to add to the computed character baseline (negative=left, positive=right).
 >
-> Both `x` and `y` can be followed by a unit specifier. The default unit is just pixels; otherwise, the value is followed by suffixes `tw`=text character average width (according to the current font and size) or `th`=text character average height.
+> Both `x` and `y` can be followed by a unit specifier. The default unit is just pixels; otherwise, the value is followed by suffixes `tw`=text character average width (according to the current font and size), or `th`=text character average height.
 
 ⚙️ Our value for `r_char-offsets` here is:
 
 ```txt
-1:x=13.5tw 4:y=1th 61:x=3.5tw,y=1th 124:y=1th 184:x=3.5tw,y=1th 241:y=1th 300:x=3.5tw,y=1th 356:y=1th 423:x=3.5tw,y=1th
+1:x=13.5tw 4:y=1th 61:x=5tw,y=1th 124:y=1th 184:x=5tw,y=1th 241:y=1th 300:x=5tw,y=1th 356:y=1th 423:x=5tw,y=1th
 ```
 
-💡 Usually we adopt text-width units (`tw`) for horizontal indents and text-height units (`th`) for vertical indents. These come in handy because they represent the average character width/height; so, empirically the user just has to count the amount of characters which in the line above an indented one are printed before the first character of the indented line to estimate a reasonable value. Then this can be adjusted by looking at the preview. This way we reproduce with a very good approximation the layout of printed documents, too.
+💡 Usually we adopt text-width units (`tw`) for _horizontal_ indents and text-height units (`th`) for _vertical_ indents. These are handy because they represent the average character width/height; so, empirically the user just has to count the characters which, in the line above an indented one, are printed before the first character of the indented line to estimate a reasonable value. Then this can be adjusted by looking at the preview. This way we reproduce with a very good approximation the layout of printed documents, too.
+
+![text](img/ex2-00b.png)
+
+> Here we count 7 characters in the space corresponding to the indent in the second line. Anyway, `tw` is just the _average_ character width; and many characters, like spaces or `i`, are much smaller than others. So a good guess for the indent is `5tw`. You can then visually adjust the value by looking at the rendition.
 
 ✏️ **Guided Work**
 
@@ -265,7 +269,7 @@ Das iſt Italien nicht mehr , das ich mit Schmerzen verließ.
 - operations: click the "copy operations DSL" button in the toolbar above the operations list. The result is:
 
 ```txt
-1×1: [r_char-offsets="1:x=13.5tw 4:y=1th 61:x=3.5tw,y=1th 124:y=1th 184:x=3.5tw,y=1th 241:y=1th 300:x=3.5tw,y=1th 356:y=1th 423:x=3.5tw,y=1th"]
+1×1: [r_char-offsets="1:x=13.5tw 4:y=1th 61:x=5tw,y=1th 124:y=1th 184:x=5tw,y=1th 241:y=1th 300:x=5tw,y=1th 356:y=1th 423:x=5tw,y=1th"]
 103×1+]" ," [r_fore-color=purple r_t-position=e reason=proposal accepted-source-of=N7 *log:="add ' ,' after ſich"]
 269×1="ß" [*log:="replace 'ſ' with 'ß' in miſtraut" r_fore-color=purple reason=proposal accepted-source-of=N7 *version^:=AS2]
 484×1="ß" [*log:="replace 'ß' with 'ß' in miſtraut" r_fore-color=red r_t-position=inw reason=confirmation accepted-source-of=N7 *version^:=AS3]
