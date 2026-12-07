@@ -36,6 +36,17 @@ Dann du biſt alles zugleich und biſt ein Engel dazu .
 
 > Note that this transcription preserves the original habit of prepending a space before punctuation characters, and uses characters like `ſ` for `s`.
 
+Here is an English translation (from <https://muse.jhu.edu/article/951973>):
+
+> As if engraved by the most artful hand, the little figure,
+> soft and askeletal like a swimming mollusk;
+> everything's limb and everything's joint and everything's pleasing,
+> everything's made to measure, everything's moved by whim;
+> I've known plenty, humans and animals and birds and fish,
+> known some worms, miracles of grand nature.
+> And yet I gaze at you, Bettine sweet wonder,
+> you who are everything at once and an angel as well.
+
 In our **reconstruction** these are the operations grouped by the respective hands (whitin each group, the order of operations is just conventional and follows the reading order: from top to bottom, and from left to right):
 
 - 🟠 _orange hand_:
@@ -186,7 +197,7 @@ The 🚩 _features_ added to this operation are:
 
 With the output of this operation we complete the first alteration stage, corresponding to changes by the orange hand. A `version` property here assigns "alteration stage 1" to the output of this operation. We thus promote this specific output to an alteration stage; all the pre­vious alterations were just steps towards this stage.
 
->The `version` feature is named after the fact that effectively it marks a specific alteration as a true, self-contained and meaningful stage of the text being transformed. In the entities hierarchy, an epigram (which is a pure abstraction) contains many snapshots; and each snapshot contains many versions. These versions are right the alteration staged marked with the version feature.
+> The `version` feature is named after the fact that effectively it marks a specific alteration as a true, self-contained and meaningful stage of the text being transformed. In the entities hierarchy, an epigram (which is a pure abstraction) contains many snapshots; and each snapshot contains many versions. These versions are right the alteration staged marked with the version feature.
 
 The 🚩 _features_ added to this operation are:
 
