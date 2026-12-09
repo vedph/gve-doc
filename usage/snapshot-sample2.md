@@ -114,15 +114,19 @@ As for any operation which does not alter the text, this is an _annotation_ oper
 
 1. **add a new operation**; the operation editor opens. Set type="add-after", "at"=`103`, "run"=`1`, value=` ,` (space + comma).
 2. **add operation features**:
-   - log = `add ' ,' after ſich`. 💡 It is a good practice to always add log to operations (except for the first indents operation) describing them in a few words. This will help viewers focus on the changing part when viewing the rendition.
-   - foreground color = purple. ⚠️ For this exercise we replace light blue with a darker, more visible color.
-   - position = east. This tells where the text was added: here to the right of the word. In manuscripts positions are essential because text is added by hand wherever there is room for it, usually above the line. 💡 Position is always _relative_ to the target text; and this conceptually makes sense, because annotations owe their existence to it. Imagine a rectangle around the text targeted by the operation coordinates: the relative position is defined with cardinal points, so north=above, south=below, east=right, etc. The default relative position is origin, which means the center of the imaginary rectangle, and is used to overwrite or to wrap text in shapes.
-   - reason = proposal. This is an editorial evaluation for that annotation.
-   - accepted source of = `N7`.
+   - _log_ = `add ' ,' after ſich`. 💡 It is a good practice to always add log to operations (except for the first indents operation) describing them in a few words. This will help viewers focus on the changing part when viewing the rendition.
+   - _foreground color_ = `purple`. ⚠️ For this exercise we replace light blue with a darker, more visible color.
+   - _position_ = `east`. This tells where the text was added: here to the right of the word. In manuscripts positions are essential because text is added by hand wherever there is room for it, usually above the line. 💡 Position is always _relative_ to the target text; and this conceptually makes sense, because annotations owe their existence to it. Imagine a rectangle around the text targeted by the operation coordinates: the relative position is defined with cardinal points, so north=above, south=below, east=right, etc. The default relative position is origin, which means the center of the imaginary rectangle, and is used to overwrite or to wrap text in shapes.
+   - _reason_ = `proposal`. This is an editorial evaluation for that annotation.
+   - _accepted source of_ = `N7`.
 
 3. **save operation**. Remember to save also the whole snapshot to the server from time to time.
 
-Look below the operations list: you will see the text output by each of them. On the right there is a map with all the outputs from operations, in their order. When you click any of them you see the text on the left. Except for annotation operations, the output text will be different from the previous one. Additionally, operations inject metadata, which when referred to the whole text (rather than just to the target one) are displayed below. You will see the log feature there.
+This diagram shows all the relative positions values: the orange rectangle is the bounding area of the affected text. Positions are represented with the blue or cyan squares. Cyan squares are inside the bounding area. The default position is `o`=origin, meaning that whatever you place here will be overwritten on the affected text.
+
+![relative positions](../model/img/relative-positions.png)
+
+Look below the operations list: you will see the **text output** by each of them. On the right there is a **map** with all the outputs from operations, in their order. When you click any of them you see the text on the left. Except for annotation operations, the output text will be different from the previous one. Additionally, operations inject **metadata**, which when referred to the whole text (rather than just to the target one) are displayed below. You will see the log feature there.
 
 Look at the last output in map, "v1 > v2". The orange characters are those affected by the operation: in this case the added space and comma. Click on one of them to see further metadata injected into those characters only. So, _operations not only generate new text: they also annotate it_.
 
@@ -134,11 +138,11 @@ Look at the last output in map, "v1 > v2". The orange characters are those affec
 
 1. **add a new operation**; the operation editor opens. Set type="replace", "at"=`269`, "run"=`1`, value=`ß`.
 2. **add operation features**:
-   - log = `replace 'ſ' with 'ß' in miſtraut`.
-   - reason=proposal.
-   - accepted source of = `N7`.
-   - foreground color = purple.
-   - 🚩 stage name = `AS2`: this feature _marks the end of this alterations stage_. All the operations executed up to this point accumulated changes on the same text. At this point, we consider this a true waypoint along the creative path of this text, mainly because of the hand change in the next operation. Thus the output of this operation will be considered a self-contained alteration stage.
+   - _log_ = `replace 'ſ' with 'ß' in miſtraut`.
+   - _reason_ = `proposal`.
+   - _accepted source of_ = `N7`.
+   - _foreground color_ = purple.
+   - 🚩 _stage name_ = `AS2`: this feature _marks the end of this alterations stage_. All the operations executed up to this point accumulated changes on the same text. At this point, we consider this a true waypoint along the creative path of this text, mainly because of the hand change in the next operation. Thus the output of this operation will be considered a self-contained alteration stage.
 
    > Note that there is no position. The default position is `origin`: so `ß` will be overwritten to `ſ` in our rendition; just what we want.
 
@@ -158,12 +162,12 @@ Hovering the mouse on text shows at the bottom details about all metadata inject
 
 1. **add a new operation**; the operation editor opens. Set type="replace", "at"=`484`, "run"=`1`, value=`ß`.
 2. **add operation features**:
-   - log = `replace 'ß' with 'ß' in miſtraut`.
-   - foreground color = red.
-   - reason = confirmation.
-   - accepted source of = `N7`.
-   - 🚩 stage name = `AS3`.
-   - X offset and Y offset = `-2`. This is a refinement to let the previous letters still be partially visible behind the new one, like it happens on paper. By slightly offsetting the position of the newly written read `ß`, we avoid to completely hide the purple `ß` behind it:
+   - _log_ = `replace 'ß' with 'ß' in miſtraut`.
+   - _foreground color_ = `red`.
+   - _reason_ = `confirmation`.
+   - _accepted source of_ = `N7`.
+   - 🚩 _stage name_ = `AS3`.
+   - _X offset_ and _Y offset_ = `-2`. This is a refinement to let the previous letters still be partially visible behind the new one, like it happens on paper. By slightly offsetting the position of the newly written read `ß`, we avoid to completely hide the purple `ß` behind it:
 3. **save operation**. You can re-run operations and see the updated rendition at will.
 
 Here is the rendition result with the offsets in place:
@@ -180,13 +184,13 @@ Here is the rendition result with the offsets in place:
 
 1. **add a new operation**; the operation editor opens. Set type="delete", "at"=`181`, "run"=`2`. Value is empty: being a deletion, no new text is to be defined. Note that as usual punctuation is preceded by space, so here we delete space + comma, not just comma; otherwise we would end up with an extra trailing space.
 2. **add operation features**:
-   - log = `delete ',' after 'vergebens'`.
-   - foreground color = blue.
-   - hints = `vertical-stroke`. This deletion is visually represented in the text by a vertical stroke on the comma. That's the visual counterpart of the operation in our document. ⚠️ Once you select the `vertical-stroke` hint from the list of values, click the `+` button next to it. This is because an operation can have multiple hints; so, you might want to select several hints and repeatedly add them in the feature value, separated by spaces.
-   - displaced hint span = `182x1`. This feature allows to "displace" the hint using as reference text for its position a different span, here `182x1`. Without this feature, the hint would be placed relative to the targeted text, i.e. `181x2` (space + comma) and would thus approximately appear between these two characters (=to the left of the comma); instead, we want it relative to the comma only so that it overwrites it (whence 182 by 1 character).
-   - hint X scale = `6`. As a general rule, 💡 _the hint sign not only is positioned relative to the reference text; it is also sized as its imaginary bounding rectangle_. So, in case of extremely narrow characters like a comma, a vertical line would be sized so thin that it would become invisible. To compensate for this, we add a 600% horizontal scale to the hint (here the line). This way it becomes visible and sized as in the document.
-   - reason = proposal.
-   - rejected source of = `N7 A1`.
+   - _log_ = `delete ',' after 'vergebens'`.
+   - _foreground color_ = `blue`.
+   - _hints_ = `vertical-stroke`. This deletion is visually represented in the text by a vertical stroke on the comma. That's the visual counterpart of the operation in our document. ⚠️ Once you select the `vertical-stroke` hint from the list of values, click the `+` button next to it. This is because an operation can have multiple hints; so, you might want to select several hints and repeatedly add them in the feature value, separated by spaces.
+   - _displaced hint span_ = `182x1`. This feature allows to "displace" the hint using as reference text for its position a different span, here `182x1`. Without this feature, the hint would be placed relative to the targeted text, i.e. `181x2` (space + comma) and would thus approximately appear between these two characters (=to the left of the comma); instead, we want it relative to the comma only so that it overwrites it (whence 182 by 1 character).
+   - _hint X scale_ = `6`. As a general rule, 💡 _the hint sign not only is positioned relative to the reference text; it is also sized as its imaginary bounding rectangle_. So, in case of extremely narrow characters like a comma, a vertical line would be sized so thin that it would become invisible. To compensate for this, we add a 600% horizontal scale to the hint (here the line). This way it becomes visible and sized as in the document.
+   - _reason_ = `proposal`.
+   - _rejected source of_ = `N7 A1`.
 3. **save operation**. If you want to see the rendition, just run and replay it. 💡 To compress the animation times you can remove intervals between each operation by toggling the bolt button in the rendition toolbar. This is handy during editing when you often want to look at the result visually.
 
 - ▶️ (6) replace `;` with `.` after `Zucht`. Again, this proposal was rejected in N7 and A1.
@@ -195,12 +199,12 @@ Here is the rendition result with the offsets in place:
 
 1. **add a new operation**; the operation editor opens. Set type="delete", "at"=`239`, "run"=`1`, value=`.`. Note that as usual punctuation is preceded by space, so here we delete space + comma, not just comma; otherwise we would end up with an extra trailing space.
 2. **add operation features**:
-   - log = `replace ';' with '.' after 'Zucht'`.
-   - foreground color = blue.
-   - hints = `vertical-stroke`.
-   - hint X scale = `6`.
-   - reason = proposal.
-   - rejected source of = `N7 A1`.
+   - _log_ = `replace ';' with '.' after 'Zucht'`.
+   - _foreground color_ = `blue`.
+   - _hints_ = `vertical-stroke`.
+   - _hint X scale_ = `6`.
+   - _reason_ = `proposal`.
+   - _rejected source of_ = `N7 A1`.
 
 - ▶️ (7) add `˘` (a _breve_ sign) above the `i` of `iſt` to mean that metrically this is a weak position.
 
@@ -208,13 +212,13 @@ Here is the rendition result with the offsets in place:
 
 1. **add a new operation**; the operation editor opens. Set type="annotate", "at"=`288`, "run"=`1`. Note that as usual punctuation is preceded by space, so here we delete space + comma, not just comma; otherwise we would end up with an extra trailing space.
 2. **add operation features**:
-   - log = `add breve above the i of 'iſt'`.
-   - foreground color = blue.
-   - hints = `note-above`.
-   - note = `⏑`.
-   - hint Y offset = `0.5th`.
-   - reason = `metrical`.
-   - stage name = `AS4`.
+   - _log_ = `add breve above the i of 'iſt'`.
+   - _foreground color_ = `blue`.
+   - _hints_ = `note-above`.
+   - _note_ = `⏑`.
+   - _hint Y offset_ = `0.5th`.
+   - _reason_ = `metrical`.
+   - _stage name_ = `AS4`.
 
 ### Adding Hands
 

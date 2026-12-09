@@ -385,7 +385,7 @@ and its operations are:
 244×3:@reorder [note=5 r_hints=note-interlinear-above r_fore-color=orange *log:="Add number 5 above `und` before `Thiere`."]
 248×6:@reorder [note=6 r_hints=note-interlinear-above r_fore-color=orange *log:="Add number 6 above `Thiere`."]
 255×16>[244@reorder [*log:="Move `hab ich gekannt ` before `und Thiere`."]
-1×1: [r_hints=note note=|ſten r_fore-color=orange r_h-position=w r_h-offset-x=-20 r_h-offset-y=2 r_h-scale-x=1.5 *version^=AS1 *log:="Add annotation `|ſten` before the first line."]
+1×1: [r_hints=note-above note=|ſten r_fore-color=orange r_h-position=w r_h-offset-x=-20 r_h-offset-y=2 r_h-scale-x=1.5 *version^=AS1 *log:="Add annotation `|ſten` before the first line."]
 22×0+["ſt" [r_hints=half-psi r_t-position=n r_fore-color=red r_font-size=20 r_t-offset-y=-6 *log:="Add `ſt` before `en` in `künstlichen` with callout whence `künſtlichſten`."]
 67×1: [r_hints=i-dot r_fore-color=red *log:="Add dot on `i` of `Weich`."]
 235×8:@reorder2 [note=1 r_hints=note-interlinear-above r_fore-color=red reason=confirmation *log:="Rewrite number 1 above `Menschen`."]
