@@ -87,7 +87,7 @@ While a carrier is just the material support of signs, these signs and all the a
 
 ## Single vs. Multiple: Chain
 
-The snapshot requires a _single_ data structure to represent _multiple_ texts, which mostly represent relatively moderate deviations from the base one. If we look at the text as a string of characters, to build a new alteration we just have to _combine_ these characters in a _different_ way, possibly adding new characters (when we insert or replace something).
+The snapshot requires a _single_ data structure to represent _multiple_ texts, which mostly are relatively moderate deviations from the base one. If we look at the text as a string of characters, to build a new alteration we just need to _combine_ these characters in a _different_ way, possibly adding new characters (when we insert or replace something).
 
 For instance, consider a text like "a sample text" (Figure 3). We can represent it as a set of graph nodes, each repre­sen­ting a single character, chained into a se­quence. Nodes are connected by links, which carry the identifier of the alteration they represent (here `v0`, the base text).
 
@@ -109,11 +109,11 @@ x -->|v0| t
 
 - _Figure 3: Text as a directed graph_
 
-As this is our base text, all the links have version 0. These links connect the cha­racters to form our text. Whenever an operation is executed, it generates a new version with a progressive number, adding _new links_ tagged for that version.
+As this is our base text, all the links are tagged for `v0`. These links connect the cha­racters to form our text. Whenever an operation is executed, it generates a new version with a progressive number, adding _new links_ tagged for that version.
 
-Now say that in our manuscript there is a line stroke on "sample" and this hints to a deletion of that word. This delete operation produces another alteration, `v1`. As we're using a single data structure to represent multiple strings of text, an efficient way to represent a change in it is recombining the same nodes in a different way.
+Now say that in our manuscript there is a line stroke on `sample` and this hints to a _deletion_ of that word. This delete operation produces another alteration, tagged `v1`. As we're using a single data structure to represent multiple strings of text, an efficient way to represent a change in it is recombining the same nodes in a different way.
 
-A new combination implies the addition of a new set of links, for the next version, v1. Most of them will be equal, except that to delete the word "sample" we add a bypass, from the character at its left to the cha­racter at its right. The new set of links connects the space before "sample" to the initial letter "t" of "text". This way, we do not touch existing nodes; we just add a new set of links, to connect them in a different way (Figure 4).
+A new combination implies the addition of a new set of links, for the next alteration, `v1`. Most of them will be equal, except that to delete the word `sample` we add a bypass, from the character at its left to the cha­racter at its right. The new set of links connects the space before `sample` to the initial letter `t` of `text`. This way, we do not touch existing nodes; we just add a new set of links, to connect them in a different way (Figure 4).
 
 ```mermaid
 flowchart LR;
@@ -137,14 +137,12 @@ x -->|v1| t
 
 - _Figure 4 - Deleting a word_
 
-This results in a new version of our text: "a text", corresponding to alteration `v1`. We cre­ated it by just adding links and reusing nodes, guided by a delete operation.
+This alteration (`v1`) results in a new text: `a text`. We cre­ated it by just adding links and reusing nodes, guided by a delete operation. If you start from the first character to the left, and follow links with a specific tag (either `v0` or `v1`), concatenating the characters of nodes connected by them, you get two different texts:
 
-If you start from the first character to the left, and follow links with a specific tag (either `v0` or `v1`), concatenating the characters of nodes connected by them, you get two versions of the same text:
+- `v0`: `a sample text`
+- `v1`: `a text`
 
-- `v0`: "a sample text"
-- `v1`: "a text"
-
-Again, say that in our manuscript the "x" letter of "text" is circled, and at the top of the text there is an isolated circled "s" letter. Our interpretation of these signs (two circles around two letters) is that they hint at a replace operation, which changes "text" into "test" (Figure 5).
+Again, say that in our manuscript the `x` letter of `text` is circled, and at the top of the text there is an isolated circled `s` letter. Our interpretation of these signs (two circles around two letters) is that they hint at a _replace_ operation, which changes `text` into `test` (Figure 5).
 
 ![manuscript](img/asampletext.png)
 
@@ -178,36 +176,28 @@ s2(s) -->|v2| t
 
 - _Figure 6: Replacing a character ("x" → "s") in "text"_
 
-Now we have 3 texts:
+We now have 3 texts:
 
-- `v0`: "a sample text"
-- `v1`: "a text"
-- `v2`: "a test"
+- `v0`: `a sample text`
+- `v1`: `a text`
+- `v2`: `a test`
 
-So, with this single data structure, named 🔖 **chain**, we can efficiently represented an unlimited number of strings by linking character nodes in different ways.
-
-In the end, the chain is just a container of two sets:
+So, with this single data structure, named **chain**, we can efficiently represented an unlimited number of strings by linking character nodes in different ways. Ultimately, the chain is just a container of two sets:
 
 - the **set of nodes**, where each node is a single character;
 - the **set of links**, each tagged with its alteration label (`v0`, `v1`, `v2`, etc.).
 
->⚙️ In technical terms, we could describe this structure as a _tagged multigraph linked list_: it's a _linked list_ because each node has at most one child in each version of the list; it's a _multigraph_ because it allows multiple edges (links) between nodes; it's _tagged_ because each version of the list (each set of links) has a unique tag.
+> ⚙️ In technical terms, we could describe this structure as a _tagged multigraph linked list_: it's a _linked list_ because each node has at most one child in each version of the list; it's a _multigraph_ because it allows multiple edges (links) between nodes; it's _tagged_ because each version of the list (each set of links) has a unique tag.
 
-The chain is designed to mimick what happens in real world with an autograph manuscript: in most cases, when we write with a pen on a sheet of paper, every sign written on it stays there forever. We cannot undo our drawing. Sure, we can write new signs on top of it, like the stroke on "sample" to say we want it deleted; or add new signs, like the circled "s", to say we want to replace "text" with "test". Yet, the original word "sample" is still there; and so is "text".
+The chain is designed to mimick what happens in real world with a manuscript: in most cases, when we write with a pen on a sheet of paper, every sign written on it stays there forever. We cannot undo our drawing. Sure, we can write new signs on top of it, like the stroke on `sample` to say we want it deleted; or add new signs, like the circled `s`, to say we want to replace `text` with `test`. Yet, the original word `sample` is still there; and so is `text`.
 
-In the same way, every node added to the chain set is unique, just like the unique act of writing which happened at a given time on that sheet of paper; it stays there forever, even when it is no longer included in later alterations. For instance, the 6 nodes for "sample" are not removed from the chain's set after the delete operation. They are still there; but they are no longer linked by the set of `v1` links, which bypass this word completely.
+In the same way, every node added to the chain set is unique, just like the unique act of writing which happened at a given time on that sheet of paper; it stays there forever, even when it is no longer included in later alterations. For instance, the 6 nodes for `sample` are not removed from the chain's set after the delete operation. They are still there; but they are no longer linked by the set of `v1` links, which bypass this word completely.
 
-This persistence is true also for links: whenever a new alteration is made by an operation, a totally new set of links gets added to the links set. These new links are tagged for the new alteration, and live in the chain set together with all the other links.
+This persistence is true also for links: whenever a new alteration is made by an operation, a whole new set of links gets added to the links set. These new links are tagged for the new alteration, and live in the chain set together with all the other links.
 
-With reference to these sets, operations are the interface between scholars and the chain data structure. It is the operations which change the chain; and change goes in a unique direction, consisting of additions to its sets: new links, and possibly new nodes.
+With reference to these sets, **operations** are the interface between scholars and the chain data structure. It is the operations which change the chain; and change goes in a unique direction, consisting of additions to its sets: new links, and possibly new nodes.
 
-So, the text represented by a chain evolves from low to high complexity: it starts with the base text, and then new links and nodes get accumulated over time, as nothing gets removed.
-
-When speaking of time, we are not implying a historical interpretation which orders one operation exactly after another, as it were going to reflect the real sequence of events occurred in the text making process. There is a tendency towards a historically plausible reconstruction, and usually we can group operations into sets which define alteration stages; but the order within each alteration stage is just conventional.
-
-Rather, time here is the focus of the model (a process being a sequence of operations over time) in the sense of being an additional feature of it, where information accumulates both on both the visual and textual layers. Every editing operation adds information for the next state of the text; so earlier states are those with fewer information, and later states are those with more. This has some resemblance with information theory applied to time in physics viewed as the 'cumulative record' of what happened.
-
-So, rather than having a distinct document to represent each alteration stage and comparing all such documents within a given epigram's version to elicit its transformation process from this comparison, the snapshot model focuses on the process which is their ultimate cause. This approach not only fits our scenario, but it also provides a highly compact way of representing multiple texts within a single data structure.
+So, the text represented by a chain evolves from low to high complexity: it starts with the base text, and then new links and nodes get accumulated over time, as nothing gets removed. So, rather than having a distinct document to represent each alteration stage and comparing all such documents within a given epigram's version to elicit its transformation process from this comparison, the snapshot model focuses on the process which is their ultimate cause. This approach not only fits our scenario, but it also provides a highly compact way of representing multiple texts within a single data structure.
 
 ### Operations
 
@@ -239,7 +229,7 @@ there are 8 **types** of operations (listed with their corresponding operator in
 - swap (`<>`): e.g. `1x2<>3x3`.
 - annotate (`:`): this is a do-nothing operation which affects only metadata by updating features; e.g. `3x2: [note=sample]`.
 
->Note that the only operation types which introduce new text are replace and add before/after.
+> Note that the only operation types which introduce new text are replace and add before/after.
 
 All operations thus share a common set of metadata, represented by:
 
@@ -258,14 +248,14 @@ The set policy can have any of these values:
 - **multiple**: when added to a set, the feature is just added to the set, whether another one exists with the same name or not. For instance, a `log` feature is used in our examples when we want to trace the operations effects on the generated texts. In this case, each operations logs a new entry and we want to preserve all the entries as they accumulate. So, this is a multiple feature, and whenever a new log entry is added all the existing entries are preserved.
 - **single first**: when added to a set in a batch, and a feature with the same name already exists, the first one being added replaces all the existing ones, while the following ones to be added just get added as multiple. This has meaning only when adding several features at once. Otherwise, it just behaves as single.
 
->Some features get automatically projected onto their targets when applying an operation. This is the case of probability rank and source features. Source features also provide an example of the single-first policy: as every operation can have multiple sources, we want to replace the sources from previous operations the first time we add a source from the current operation, but then add all the other sources included by that operation. Should we use a single set policy, we would end up preserving only the last-added source, which is not what we want.
->A special class of automatically injected features, the [trace features](../export/trace-features.md), are used to ease the export process.
+> Some features get automatically projected onto their targets when applying an operation. This is the case of probability rank and source features. Source features also provide an example of the single-first policy: as every operation can have multiple sources, we want to replace the sources from previous operations the first time we add a source from the current operation, but then add all the other sources included by that operation. Should we use a single set policy, we would end up preserving only the last-added source, which is not what we want.
+> A special class of automatically injected features, the [trace features](../export/trace-features.md), are used to ease the export process.
 
 ### Operations DSL
 
 Even if GVE provides a UI to edit operations, it also allows a text-based representation for them using a minimalist domain-specific language (DSL). This text format represents all the data of an operation, including its features and sources. The only exceptions are the operation's ID, which is automatically generated when parsing, and an internal flag used to disable trace features. Converting an operation to DSL and parsing the result back gives an equivalent operation. The DSL is mostly used to speed up editing, or for testing or diagnostic purposes in code.
 
->This implies that in the end one might easily represent the full data of a snapshot -- the base text with all its alterations and annotations, both on textual and visual layers -- in the simplest and most compact way as a plain text: the base text itself, and operations DSL. Everything else is computed by software.
+> This implies that in the end one might easily represent the full data of a snapshot -- the base text with all its alterations and annotations, both on textual and visual layers -- in the simplest and most compact way as a plain text: the base text itself, and operations DSL. Everything else is computed by software.
 
 The general text-based syntax for these operations includes these components, from left to right:
 
@@ -273,28 +263,28 @@ The general text-based syntax for these operations includes these components, fr
 
 (2) `ATxRUN` or `@ATxRUN` (where `AT` is required): the **range** of characters to select as the input of the operation. `AT` is either a _node ID_ or index (when prefixed by `@`), and is optionally followed by the run of nodes. If not specified (and when it makes sense according to the operation's type), `RUN` defaults to 1. The separator between `AT` and `RUN` can be either `x` or `×`; the DSL generated by the system always uses `×`.
 
->**Node ID**s are numbers starting from 1, automatically assigned to each node from first to last, in the order they get added to the chain. So, if you start with nodes `ARZDC`, you can predict that `A`'s ID will be 1, `R`'s will be 2, etc. Once a node gets an ID, it never changes; so, node IDs are immutable, just like nodes themselves. **Node indexes** instead refer to the 0-based index of a node in the context of a specific version; so, in `v0`=`ARZDC` character `D` has index=3 (and ID=4); but in `v1`=`ARDC` (deletion of `Z`) the same character has index=2 (while still retaining its ID=4). You are free to choose which system to use, but in most cases you will stick to IDs. Indexes can be useful for nodes which get added in complex nestings of operations, when ID prediction could be less handy.
+> **Node ID**s are numbers starting from 1, automatically assigned to each node from first to last, in the order they get added to the chain. So, if you start with nodes `ARZDC`, you can predict that `A`'s ID will be 1, `R`'s will be 2, etc. Once a node gets an ID, it never changes; so, node IDs are immutable, just like nodes themselves. **Node indexes** instead refer to the 0-based index of a node in the context of a specific version; so, in `v0`=`ARZDC` character `D` has index=3 (and ID=4); but in `v1`=`ARDC` (deletion of `Z`) the same character has index=2 (while still retaining its ID=4). You are free to choose which system to use, but in most cases you will stick to IDs. Indexes can be useful for nodes which get added in complex nestings of operations, when ID prediction could be less handy.
 
 (3) `OPERATOR` (required): the **operator** defines the operation's type. According to the operator, the other relevant parameters are listed in this table:
 
-| type        | operator | at | run | to | to-run | value |
-|-------------|----------|----|-----|----|--------|-------|
-| replace     | `=`      | Y  | Y   | -  | -      | Y     |
-| delete      | `-`      | Y  | Y   | -  | -      | -     |
-| add before  | `+[`     | Y  | -   | -  | -      | Y     |
-| add after   | `+]`     | Y  | -   | -  | -      | Y     |
-| move before | `>[`     | Y  | Y   | Y  | -      | -     |
-| move after  | `>]`     | Y  | Y   | Y  | -      | -     |
-| swap        | `<>`     | Y  | Y   | Y  | Y      | -     |
-| annotate    | `:`      | Y  | Y   | -  | -      | -     |
+| type        | operator | at  | run | to  | to-run | value |
+| ----------- | -------- | --- | --- | --- | ------ | ----- |
+| replace     | `=`      | Y   | Y   | -   | -      | Y     |
+| delete      | `-`      | Y   | Y   | -   | -      | -     |
+| add before  | `+[`     | Y   | -   | -   | -      | Y     |
+| add after   | `+]`     | Y   | -   | -   | -      | Y     |
+| move before | `>[`     | Y   | Y   | Y   | -      | -     |
+| move after  | `>]`     | Y   | Y   | Y   | -      | -     |
+| swap        | `<>`     | Y   | Y   | Y   | Y      | -     |
+| annotate    | `:`      | Y   | Y   | -   | -      | -     |
 
->Run by default is always 1 except in add where it is 0.
+> Run by default is always 1 except in add where it is 0.
 
 (4) `"VALUE"`: a **text value** for those operations requiring it. For instance, a replacement operation must provide a text to insert for the replaced range defined by `AT` and `RUN`. The value is wrapped in double quotes, where a literal `"` is escaped as `\"` and a literal `\` as `\\` (e.g. `1="say \"hi\""`). The quotes can be omitted for a value without whitespace (e.g. `1x2=X`), but the DSL generated by the system always uses them. An empty value (`1=""`) replaces the range with nothing. Alternatively, move operations (move before, move after, swap) have a second pair of coordinates, `TO` and `TORUN`, which work like `AT` and `RUN`. For instance, `1>]3` is a move-after (`>]`) operation, which moves character 1 after character 3. Operations without a value or `TO` cannot have any text in this position.
 
 (5) `^RANK`: a metadatum representing the **probability rank** for the interpretation connected to this operation. A value=0 means unspecified (and is not written in the DSL), values above 0 are e.g. 1=highly probable, 2=probable, 3=less probable, etc., using as many levels as you require.
 
->When not zero, the rank also generates a feature with the same name and a value equal to the rank's value. This allows this metadatum to bubble up into the operation's output, and thus be part of the data attached to each generated version. The rank is thus a _projected feature_, using a single policy. Source features too get projected in a similar way, when present, using a first-single policy.
+> When not zero, the rank also generates a feature with the same name and a value equal to the rank's value. This allows this metadatum to bubble up into the operation's output, and thus be part of the data attached to each generated version. The rank is thus a _projected feature_, using a single policy. Source features too get projected in a similar way, when present, using a first-single policy.
 
 (6) `@GROUP`: the optional **group** identifier. When an operation is part of a group, all the operations in it are considered as a unique virtual operation. The identifier cannot contain whitespace or `[`.
 
@@ -309,7 +299,7 @@ The general text-based syntax for these operations includes these components, fr
 - a feature name ending with `^` means that that feature will be short-lived, i.e. once added, it will be removed the next time features get updated (i.e. at the next operation). This is useful for instance when adding the `*version^` feature, which should tag a single output as representative of an alteration stage.
 - a value containing **spaces** or `"` must be included in double quotes, escaping `"` as `\"` and `\` as `\\`.
 
->Features get accumulated as each operation is executed on the chain. So at any stage in the evolution of the text you get all the features accumulated up to it, unless you remove any of them in an operation, according to the set policy used.
+> Features get accumulated as each operation is executed on the chain. So at any stage in the evolution of the text you get all the features accumulated up to it, unless you remove any of them in an operation, according to the set policy used.
 
 (8) `$ID:TYPE:RANK:NOTE...`: the operation's **sources**, one item for each source, separated by space. Each item starts with `$` and must be preceded by a space; it has up to 4 fields separated by `:`, corresponding to the source's model (see [Operation Types](#operation-types)):
 
@@ -326,7 +316,7 @@ For instance, this replaces node 14 with `O`, adding 2 features and 2 sources:
 14×1="O" [immediate=1 *log:="uppercase 'old'"] $goethe_1:hand::"A note here" $riemer
 ```
 
->A `$` inside a quoted value or inside the features brackets is just a character, and does not start a source. This is why a source item must be preceded by a space: e.g. `1=$` replaces node 1 with `$`.
+> A `$` inside a quoted value or inside the features brackets is just a character, and does not start a source. This is why a source item must be preceded by a space: e.g. `1=$` replaces node 1 with `$`.
 
 💡 **Quick DSL Reference**:
 
@@ -340,7 +330,7 @@ For instance, this replaces node 14 with `O`, adding 2 features and 2 sources:
 - swap: `A×R<>TO×TORUN`
 - annotate: `A×R:`
 
->Wrap values in `""` when they include whitespace.
+> Wrap values in `""` when they include whitespace.
 
 - features:
   - `*`global
@@ -423,10 +413,10 @@ To meet all these requirements, a new visual model was designed; still connected
 
 When designing software for this latitude of use, we should leverage the most popular, standard and reusable technologies, which allow virtually any software stack to include it in its mix. For this reason, the frontend portion of this new software subsystem has been implemented using a different, vanilla technology: custom web components (still based on Typescript).
 
->Custom web components are are small, self‑contained building blocks for user interfaces that follow open, W3C standards. They work in any modern web environment, no matter whether the surrounding application is built with Angular, React, Vue, plain HTML, or something not yet invented. This makes them ideal when you need a UI element that must survive across different technologies, institutions, or long‑term preservation contexts.
->A custom web component behaves like a new HTML tag. You can drop it into any webpage, regardless of the tech stack, without rewriting it for each framework; even in a totally stat-ic, vanilla HTML page they bring with them all the complex logic and interactivity they use.
->Accordingly, internal code, styles, and behavior are isolated: they won't break the host application, nor the host application will break it. Their distribution is simple: you can publish it as a simple file or package. Anyone can reuse it without adopting your entire devel-opment framework. Because web components rely on browser standards they remain usable even as frameworks come and go.  
->In contrast, a component written in Angular is tied to Angular: it requires the Angular runtime, Angular conventions, and Angular tooling. That's excellent for large, cohesive parts of our own application, like the editor, which requires high complexity and articulat-ed architectures involving a lot of plumbing best provided by a separate framework; but not for a single-task UI element, meant to be shared widely and embedded in diverse environments.
+> Custom web components are are small, self‑contained building blocks for user interfaces that follow open, W3C standards. They work in any modern web environment, no matter whether the surrounding application is built with Angular, React, Vue, plain HTML, or something not yet invented. This makes them ideal when you need a UI element that must survive across different technologies, institutions, or long‑term preservation contexts.
+> A custom web component behaves like a new HTML tag. You can drop it into any webpage, regardless of the tech stack, without rewriting it for each framework; even in a totally stat-ic, vanilla HTML page they bring with them all the complex logic and interactivity they use.
+> Accordingly, internal code, styles, and behavior are isolated: they won't break the host application, nor the host application will break it. Their distribution is simple: you can publish it as a simple file or package. Anyone can reuse it without adopting your entire devel-opment framework. Because web components rely on browser standards they remain usable even as frameworks come and go.  
+> In contrast, a component written in Angular is tied to Angular: it requires the Angular runtime, Angular conventions, and Angular tooling. That's excellent for large, cohesive parts of our own application, like the editor, which requires high complexity and articulat-ed architectures involving a lot of plumbing best provided by a separate framework; but not for a single-task UI element, meant to be shared widely and embedded in diverse environments.
 
 So, two complementary web components were developed in a separate, independent code repository:
 
@@ -466,7 +456,7 @@ So here we are removing Wund, and adding Wunder. In higher-level terms, we are r
 
 Added text and hints taken together are also known as 🔖 **added elements**, because with reference to base text they were added later.
 
->"Element" in the context of visualization is a specific term belonging to its XML-based encoding, as the visualization relies on SVG (which is an XML dialect). In SVG everything which is drawn is represented by elements: lines, shapes, text, etc.
+> "Element" in the context of visualization is a specific term belonging to its XML-based encoding, as the visualization relies on SVG (which is an XML dialect). In SVG everything which is drawn is represented by elements: lines, shapes, text, etc.
 
 It should be noticed that the distinction between _hints_ and _added text_ is not a visual one; as for all the signs in this classification, it is a logical and functional one. For instance, it may well happen that a hint is represented by text, like the number of an epigram written on its corner, or a textual annotation. Even then, the hint is different because it's only the optional visual counterpart of an operation, and does not represent text which becomes part of the epigram's text. So, it may have the appearance of text, or more often be just some freehand drawing; but in both cases, it never represents a part of the text being transformed.
 
@@ -511,7 +501,7 @@ So, the first ingredient for our visualization is a catalog of visual assets, in
 
 The second ingredient is a set of metadata providing a declarative approach to the visualization logic of elements. This metadata is nothing new in the backend model: it is just a set of operation's features, specifically designed for visual rendition, and thus named **rendition features**.
 
->As a general rule, all feature names starting with a prefix ending with underscore (e.g. `r_`) are conventionally considered to be _functional_ features, which are not usually displayed to end users among text metadata.
+> As a general rule, all feature names starting with a prefix ending with underscore (e.g. `r_`) are conventionally considered to be _functional_ features, which are not usually displayed to end users among text metadata.
 
 The purpose of these features is _overriding_ (=replacing the value of) some of the default properties of the elements being drawn. All elements follow a general logic for their size, position, and transformation, which allows the software to display them on behalf of the user; rendition features just provide specific behavior for them, so that they can reflect the actual sigs on paper.
 
