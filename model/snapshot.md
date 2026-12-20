@@ -9,12 +9,11 @@ nav_order: 2
   - [Operations and Alterations](#operations-and-alterations)
   - [Alteration Stages](#alteration-stages)
   - [Interpreting Signs](#interpreting-signs)
-  - [Single vs. Multiple: Chain](#single-vs-multiple-chain)
+  - [The Chain Data Structure](#the-chain-data-structure)
     - [Operations](#operations)
     - [Operation Types](#operation-types)
     - [Operations DSL](#operations-dsl)
-  - [Objective vs. Subjective](#objective-vs-subjective)
-  - [Visual vs. Textual](#visual-vs-textual)
+  - [Textual and Visual Layers](#textual-and-visual-layers)
   - [Diplomatic Model](#diplomatic-model)
     - [Evolution](#evolution)
     - [Signs Classification](#signs-classification)
@@ -22,14 +21,20 @@ nav_order: 2
 
 # Snapshot
 
-We use the computational term "snapshot" to describe a digital model capable of representing multiple alterations to a single text—along with its complete metadata—at both the textual and visual levels. Each manuscript witnessing a snapshot resembles a chaotic assortment of ingredients laid out on a table: the base text alongside the various annotations layered upon it. To build new versions of the text, philologists must make sense of these annotations and reconstruct the underlying "recipe" intended to guide its transformation.
+We use the computational term "snapshot" to describe a digital model capable of representing multiple alterations of a single text along with its complete metadata, at both textual and visual levels.
 
-A snapshot essentially consists of two parts:
+Each manuscript witnessing a snapshot resembles a chaotic assortment of ingredients laid out on a table: the base text alongside the various annotations layered upon it. To build new versions of the text, philologists must make sense of these annotations and reconstruct the underlying "recipe" intended to guide its transformation. Thus, a snapshot is the digital recipe essentially consists of two parts:
 
 - the **base text**, which is the starting point of the transformation.
 - the **editing operations** which act on text to produce alterations.
 
-The snapshot is an abstraction, representing a set of text transformations which generate annotated text with their textual and visual representation; but this abstraction is rooted into the material document interpreted to create it. The snapshot, in turn, relies on the so-called **chain**, a graph-based data structure representing related texts compactly and efficiently.
+Modeling such a snapshot is challenging as we need to compose multiple **tensions**:
+
+- _single/multiple_: the single, uniform nature of the creative process applied on what we consider one text with many alterations (rather than totally different texts), and the multiple alterations which are its effect.
+- _objective/subjective_: the objective layer of the carrier vs. the subjective interpretation of it. The snapshot model wants to preserve the essential distinction between 'objective' data and subjective interpretation. Apart from reading issues, signs on the text carrier represent the objective layer, the data we start from: that's our document, a text with an even chaotic set of annotations, and we want to fully describe it. Then, the interpretation of these signs is up to scholars, even when it's trivial. Understanding zero, one or more signs as hints at specific operations; grouping operations into alteration stages; defining their relative order; adding all the supplementary metadata about each single alteration are all part of an interpretative act.
+- _visual/textual_: the gra­phical dimension of the signs vs. the tex­tual nature of the signified data.
+
+Of course, the snapshot is an abstraction, representing a set of text transformations which generate annotated text with their textual and visual representation; but this abstraction is rooted into the material document interpreted to create it. The snapshot, in turn, relies on the so-called **chain**, a graph-based data structure representing related texts compactly and efficiently.
 
 - 🚀 [chain demo](https://gve-demo.fusi-soft.com/snapshot): a raw UI used to develop and test the chain data structure.
 
@@ -79,13 +84,9 @@ From a general point of view, data on our carriers are **signs**: some of them r
 
 These signs represent the more "objective" layer of data. Of course, even at this level there are cases where reading a sign is an act of interpretation, because of its material state; but in general, these signs represent our objective data. Then, it's up to scholarly interpretation to infer the changes on text implied by these signs, and if not their order, at least their grouping so to define various alteration stages. The process is a necessarily subjective reconstruction, based on the hints provided by our visual evidence.
 
-While a carrier is just the material support of signs, these signs and all the abstractions derived from them (operations and versions) constitute the snapshot. Modeling such a snapshot is challenging as we need to compose multiple **tensions**:
+While a carrier is just the material support of signs, these signs and all the abstractions derived from them (operations and versions) constitute the snapshot.
 
-- _single/multiple_: the single, uniform nature of the creative process applied on what we consider one text with many alterations (rather than totally different texts), and the multiple alterations which are its effect.
-- _objective/subjective_: the objective layer of the carrier vs. the subjective interpretation of it;
-- _visual/textual_: the gra­phical dimension of the signs vs. the tex­tual nature of the signified data;
-
-## Single vs. Multiple: Chain
+## The Chain Data Structure
 
 The snapshot requires a _single_ data structure to represent _multiple_ texts, which mostly are relatively moderate deviations from the base one. If we look at the text as a string of characters, to build a new alteration we just need to _combine_ these characters in a _different_ way, possibly adding new characters (when we insert or replace something).
 
@@ -212,10 +213,6 @@ This role of operations as a core interpretative device has important consequenc
 - we need **higher-order edit operations**. In raw text processing, we can represent any change with only two operations: insert and delete. These are the two core operations in diffing, when comparing two versions of a text. Yet, as operations are the interface between scholars and the underlying data model, we want the most human-friendly interface. For instance, when we replace a word with another, we describe this process as a unit, even if in editing a digital text this implies two lower-order operations: deleting the old word, and inserting the new one in its place. The same is true for other higher-order operations: we thus provide not only delete and insert, but also replace, move, and even swap. This way, we can provide a full set of tools for a description which can mimick what we would say when talking about the changes applied to a text: e.g. "this word was deleted"; "this word was replaced by a new one"; "this word was moved before this other word"; etc.
 - we want to be able to **encode a virtually unlimited set of metadata** (e.g. the reason of a change, a comment on it, the type of ink used, the source for the change, etc.) to be later transferred into their output. In other terms, we need the recipe to build not only texts, but also their annotations. Of course, in this scenario there is not even a text to annotate, until we generate it; and even more important, the representational device is the operation, because our model focuses on the process. So, it's the operation we want to describe, rather than its effect.
 
-To describe operations, the model uses so-called **features**. Formally, a feature is just a name=value pair, similar to an attribute of an XML tag; just like for attributes, this provides unlimited flexibility in defining new aspects of operations, whether they are freely inserted, or belong to a controlled vocabulary (which is the most frequent case).
-
-These features are designed to be injected in the operation's output text, either at a global level (=referred to the whole text resulting after that operation), or at a node-level (=referred to a specific portion of the resulting text). In both cases, injected features get tagged by their alteration label, as they change over time, even when applied to the same node. This way, the chain can build not only the text of each alteration, but also all the annotations on it or on any portions of it.
-
 ### Operation Types
 
 there are 8 **types** of operations (listed with their corresponding operator in their DSL-based representation):
@@ -240,11 +237,13 @@ All operations thus share a common set of metadata, represented by:
   - _rank_: the probability rank attributed to the identification of this source.
   - _note_: an optional free text note.
 
-Features carried by an operation (and other objects in the snapshot model) are more complex than just a name=value pair. Among its properties, a feature has a specific **set policy**, which drives the behavior of the operation when updating features in their sets.
+Formally, a feature is just a name=value pair, similar to an attribute of an XML tag. Just like for attributes, this provides unlimited flexibility in defining new aspects of operations, whether they are freely inserted, or belong to a controlled vocabulary (which is the most frequent case). Additionally, these features are designed to be **injected** in the operation's output text, either at a global level (=referred to the whole text resulting after that operation), or at a node-level (=referred to a specific portion of the resulting text). In both cases, injected features get tagged by their alteration label, as they change over time, even when applied to the same node. This way, the chain can build not only the text of each alteration, but also all the annotations on it or on any portions of it.
+
+Thus, features carried by an operation (and other objects in the snapshot model) are more complex than just a name=value pair. Among its properties, a feature has a specific **set policy**, which drives the behavior of the operation when updating features in their sets.
 
 The set policy can have any of these values:
 
-- **single**: when a feature is added to a set, and a feature with the same name already exists in it, the existing feature gets replaced with the new one. For instance, the certainty rank is a single-policy feature, because logically you can just have a single level of certainty; if you set a new level, you are overwriting the value of the previous one. Also, the version feature is used to mark a specific output as a staged version; so, whenever a new version is defined, the old version value is replaced by it.
+- **single**: when a feature is added to a set, and a feature with the same name already exists in it, the existing feature gets replaced with the new one. For instance, the certainty rank is a single-policy feature, because logically you can just have a single level of certainty; if you set a new level, you are overwriting the value of the previous one. Also, the `version` feature is used to mark a specific output as an _alteration stage_ (a "version"); so, whenever a new version is defined, the old version value is replaced by it.
 - **multiple**: when added to a set, the feature is just added to the set, whether another one exists with the same name or not. For instance, a `log` feature is used in our examples when we want to trace the operations effects on the generated texts. In this case, each operations logs a new entry and we want to preserve all the entries as they accumulate. So, this is a multiple feature, and whenever a new log entry is added all the existing entries are preserved.
 - **single first**: when added to a set in a batch, and a feature with the same name already exists, the first one being added replaces all the existing ones, while the following ones to be added just get added as multiple. This has meaning only when adding several features at once. Otherwise, it just behaves as single.
 
@@ -344,44 +343,34 @@ For instance, this replaces node 14 with `O`, adding 2 features and 2 sources:
 
 **Parsing errors**: when the DSL text cannot be parsed, the error message tells what is wrong and where, with its 1-based column (and line, when parsing several operations at once, one per line), e.g. `Missing source ID at line 3, column 6: 1x1- $:t`. Any text which cannot be assigned to one of the components above is reported as an error, rather than being ignored.
 
-## Objective vs. Subjective
-
-The second challenge of the snapshot model is to preserve the essential distinction between 'objective' data and subjective interpretation.
-
-Apart from reading issues, signs on the text carrier represent the objective layer, the data we start from: that's our document, a text with an even chaotic set of annotations, and we want to fully describe it.
-
-Then, the interpretation of these signs is up to scholars, even when it's trivial. Understanding zero, one or more signs as hints to specific operations, grouping operations into alteration stages, defining their relative order, and adding all the supplementary metadata about each single alteration is an interpretative act.
-
-At the core of a snapshot we have a base text, and a set of annotated operations which carry our interpretation, but still distinguish the signs appearance from their interpreted meaning. And this leads us to the third challenge, visual vs. textual layers.
-
-## Visual vs. Textual
+## Textual and Visual Layers
 
 Our description of the visual part of each snapshot is not just an indiscriminate graphical depiction of it. This is already provided by a photographic facsimile. In our description we rather attempt an ordered, logical grouping of signs while interpreting their meaning. Yet, each single operation has a clear separation of concerns: the representation of its visual part, and that of its meaning for the text.
 
-If you look again at Figure 4, besides the base text (in black) you can see signs added with another ink (red). Whether it's the same hand adding them with a different ink, or a different hand, it's another matter. Rather, in most cases we can be confident that the red annotations represent a unitary set of changes, like a single editing session. So, at first we can use this visual evidence to distinguish the "red" alteration stage from the "black" base text.
+If you look again at Figure 5, besides the base text (in black) you can see signs added with another ink (red). Whether it's the same hand adding them with a different ink, or a different hand, it's another matter. Rather, in most cases we can be confident that the red annotations represent a unitary set of changes, like a single editing session. So, at first we can use this visual evidence to distinguish the "red" alteration stage from the "black" base text.
 
-Then, focusing on the red signs, we see:
+Then, focusing on the red signs, _we see_:
 
-- the line on "sample";
-- the circle around "x" of "text";
-- the circled "s" above it.
+- the line on `sample`;
+- the circle around `x` of `text`;
+- the circled `s` above it.
 
-We then interpret these signs as follows:
+We now _interpret_ these signs as follows:
 
-- the line hints at the deletion of "sample".
-- the circle around "x" with the added circled "s" taken together hint at replacing "x" with "s", which is a compact way of representing the replacement of the word "text" with "test".
+- the line hints at the deletion of `sample`.
+- the circle around `x` with the added circled `s` taken together hint at replacing `x` with `s`, which is a compact way of representing the replacement of the word `text` with `test`.
 
-While we can be reasonably confident that both these operations belong to the same stage (primarily because of their ink), there is no way of knowing whether the deletion of "sample" historically preceded the replacement of "text", or vice-versa. So, here we simply adopt the convention to describe operations in reading order: from top to bottom, and from left to right. This convention is only functional to the high granularity of editing operations, which, whatever their real order, require them to be placed one after another in the reconstructed process.
+As already noticed, while we can be reasonably confident that both these operations belong to the same stage (primarily because of their ink), there is no way of knowing whether the deletion of `sample` historically preceded the replacement of `text`, or vice-versa. So, here we simply adopt the _convention_ to describe operations in _reading order_: from top to bottom, and from left to right. This convention is only functional to the high granularity of editing operations, which, whatever their real order, require them to be placed one after another in the reconstructed process.
 
 We thus interpret these signs with 2 operations:
 
-- _delete "sample"_: the operation itself is just making this deletion, whatever the signs which hint at it. These signs are kept separated in a distinct feature, whose only purpose is to represent their visual appearance. In this example, these signs happen to be a single horizontal line on top of the word.
-- _replace "text" with "test"_: in this specific case, to get this result all what is required is replacing a single character. That's why the operation encodes exactly this: replace "x" with "s". Again, that's all what is required to be able to generate the new text. Then, on the visual layer, we happen to have 2 hints: a circle around "x" and a circled "s" above.
+- _delete `sample`_: the operation itself is just making this deletion, whatever the signs which hint at it. These signs are kept separated in a distinct feature, whose only purpose is to represent their visual appearance. In this example, these signs happen to be a single horizontal line on top of the word.
+- _replace `text` with `test`_: in this specific case, to get this result all what is required is replacing a single character. That's why the operation encodes exactly this: replace `x` with `s`. Again, that's all what is required to be able to generate the new text. Then, on the visual layer, we happen to have 2 hints: a circle around `x` and a circled `s` above.
 
 In both cases, besides adding these two operations, which affect the textual layer, we will add distinct features to them to represent the visual layer:
 
 - for _deletion_, a "line hint" feature, with a "red" foreground color feature, with a "position" feature (on top of the deleted word).
-- for _replacement_, a "circle hint" feature with its "position" feature (on top of the replaced "x") and a "circled s" feature with its "position" feature (above and right of "x"); both with a "red" foreground color feature.
+- for _replacement_, a "circle hint" feature with its "position" feature (on top of the replaced `x`) and a "circled s" feature with its "position" feature (above and right of `x`); both with a "red" foreground color feature.
 
 Thus, this model defines a clear boundary between the textual layer and its visual counterparts; both are expressed within the operation, and with maximum granularity, while preserving the distinction between their appearance and their interpretation for the text.
 
@@ -446,15 +435,15 @@ This image shows the end of a line ("... Wund:"); below and slightly to the left
 Let's consider the types of these signs:
 
 - the most obvious type is the **base text** itself: here "Wund:" is part of it, the original text written along the same line.
-- after the base text was written, many other signs were added later. One of them is a diagonal line crossing this word; this line hints at the deletion of it. So, the meaning of this sign is an editing operation; it literally "hints" at it. We call these signs 🔖 **hints** right because of this. Hints are the visual counterpart (when there is any) of editing operations.
-- another type of sign is the word which was meant to replace "Wund:": "Wunder.", written below and to the left of it. With reference to the base text, which is our starting point, this is 🔖 **added text**. Among operations, only insert and replace add new text. So, whenever they are used, new text nodes will be added to the chain.
+- after the base text was written, many other signs were added later. One of them is a diagonal line crossing this word; this line hints at the deletion of it. So, the meaning of this sign is an editing operation; it literally "hints" at it. We call these signs **hints** right because of this. Hints are the visual counterpart (when there is any) of editing operations.
+- another type of sign is the word which was meant to replace "Wund:": "Wunder.", written below and to the left of it. With reference to the base text, which is our starting point, this is **added text**. Among operations, only insert and replace add new text. So, whenever they are used, new text nodes will be added to the chain.
 
 So here we are removing Wund, and adding Wunder. In higher-level terms, we are replacing "Wund:" with "Wunder.". That's our editing operation, with two visual components:
 
 - the line hints at the deletion of the old word;
 - the new text added by the replacement is written below the original word.
 
-Added text and hints taken together are also known as 🔖 **added elements**, because with reference to base text they were added later.
+Added text and hints taken together are also known as **added elements**, because with reference to base text they were added later.
 
 > "Element" in the context of visualization is a specific term belonging to its XML-based encoding, as the visualization relies on SVG (which is an XML dialect). In SVG everything which is drawn is represented by elements: lines, shapes, text, etc.
 
