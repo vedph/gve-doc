@@ -22,18 +22,16 @@ nav_order: 2
 
 # Snapshot
 
-"Snapshot" is the IT term we use for the epigram's version entity as a digital model capable of representing multiple alterations of a single text with all its metadata, at both textual and visual levels.
+We use the computational term "snapshot" to describe a digital model capable of representing multiple alterations to a single text—along with its complete metadata—at both the textual and visual levels. Each manuscript witnessing a snapshot resembles a chaotic assortment of ingredients laid out on a table: the base text alongside the various annotations layered upon it. To build new versions of the text, philologists must make sense of these annotations and reconstruct the underlying "recipe" intended to guide its transformation.
 
 A snapshot essentially consists of two parts:
 
-- the base text, which is the starting point of the transformation.
-- the editing operations which act on text to produce alterations.
+- the **base text**, which is the starting point of the transformation.
+- the **editing operations** which act on text to produce alterations.
 
-The snapshot is an abstraction, representing a set of text transformations which generate annotated text with their textual and visual representation; but this abstraction is rooted into the material document interpreted to create it.
+The snapshot is an abstraction, representing a set of text transformations which generate annotated text with their textual and visual representation; but this abstraction is rooted into the material document interpreted to create it. The snapshot, in turn, relies on the so-called **chain**, a graph-based data structure representing related texts compactly and efficiently.
 
-🌐 Quick links:
-
-- 🚀 [chain demo](https://gve-demo.fusi-soft.com/snapshot): a very raw UI used to develop and test the chain data structure.
+- 🚀 [chain demo](https://gve-demo.fusi-soft.com/snapshot): a raw UI used to develop and test the chain data structure.
 
 ## Operations and Alterations
 
@@ -47,7 +45,7 @@ In practice, we can describe a process as a sequence of actions in time. With re
 
 - _Figure 1: A process as a sequence of text editing actions_
 
-In our process model we start with 🔖 **base text**, which is just the first input, and then apply one editing operation after another, accumulating their results.
+In our process model we start with **base text**, which is just the first input (e.g. the text written along the lines of a notebook and later annotated), and then apply one editing operation after another, accumulating their results.
 
 Each operation has an input and an output, which defines another **alteration** of the text. These alterations accumulate, as the output of an operation is the input of the next one.
 
@@ -57,39 +55,31 @@ So, after the base text (conventionally tagged as `v0`), the first operation out
 
 We thus follow a time thread, whose effect is the production of progressive alterations of the base text. The process (via its operations) is the focus: text is just the effect of it.
 
-Of course, as we aim to maximum granularity a single operation encodes a very small change, like the addition of a comma or diacritic, a change in a single word, a comment on top of it, etc.
+As the model must be designed (but not necessarily used) with the maximum possible granularity, a single operation encodes a very small change, like the addition of a comma or diacritic, a change in a single word, a comment on top of it, etc. Alterations, as described by edit operations, accumulate one after another, until we reach what we consider an alteration stage. Of course, not all alterations generate what we can consider as a true, independent version of the text; most of them are rather _steps_ towards it.
 
-When you write a text with multiple revisions, there are various stages in its redaction; but in most cases, they are the product of a _set_ of operations. You may grab the previous stage, add some words, delete others, replace others, move some text around... and after all these operations, you get the result of all the changes you accumulated, and consider it as another stage of your text. In the same way, we do not regard every single operation's output as a self-contained and complete text stage. Most versions are just _steps along a path_, which leads from one **alteration stage** to the next one.
+![sentence](img/letsgo.png)
 
-So, we can say that each operation generates an alteration as its output; but only some of these alterations define the end point of an alteration stage. This is a sort of waypoint along our transformation path.
+- Figure 2: _A mock sentence with a couple of alterations_
 
-Thus, alteration stages correspond to the multiple texts we traditionally extract from the manuscript by interpreting the annotations on top of a base text.
+For instance, consider the sentence in Figure 2; I might change a comma into a stop and make the next letter uppercase. These are two distinct operations -- two replacements. Yet it's obvious that the first operation's output, which turns comma into stop, is not the alteration stage the author is tending to; at a minimum, we need to defer it after these two operations taken together. We make two steps, but only the second one gets us to a waypoint.
 
-So in practice this means that each epigram's version as witnessed by a manuscript contains many alterations, and among them some are regarded as alteration stages.
+So, while _each operation generates an alteration as its output_, only some of these alterations define the end point of an _alteration stage_. This is a sort of waypoint along our transformation path. These alteration stages correspond to the multiple texts (versions) we traditionally extract from the manuscript by interpreting the annotations on top of a base text.
 
-In other terms, we are segmenting our linear sequence of alterations. In each segment, changes accumulate operation after operation, until the last one. The alteration resulting from the last operation is an alteration stage. From the point of view of the process, all alterations are equal; we just mark some of them as the end of a sequence of edits, usually corresponding to a single hand in the manuscript.
+In this context, the snapshot can represent multiple texts even when there is no final stage at all; from an abstract point of view, all stages coexist, and are equally valid alternatives. The snapshot just freezes a process of text alterations at a given point in time, when the last change was added to all the others which accumulated.
 
-In this context, the snapshot can represent multiple texts even when there is no final stage at all; from an abstract point of view, all stages coexist, and are equally valid alternatives.
-
-The snapshot just freezes a process of text alterations at a given point in time, when the last change was added to all the others which accumulated.
+Of course, when speaking of _time_ in this context we are not implying a historical interpretation which orders one operation after another, as if it reflected the real sequence of events occurred in the text making process. There is a tendency towards a historically plausible reconstruction; but the order of alterations within each alteration stage is purely conventional (we encode operations in reading order, from top to bottom and from left to right). Time here is the focus of the model in the sense of being an additional feature of it, where information accumulates both on the graphical and on the textual layer. Every editing operation adds information for the next state of the text; so, in a sense, earlier states are those with fewer information, and later states are those with more. This has some resemblance with information theory applied to time in physics viewed as the 'cumulative record' of what happened. According to the semantic relevance of time in this model, features also include additional metadata related to their behavior and lifetime in the dynamic flow where they get injected by operation.
 
 ## Interpreting Signs
 
-A snapshot is thus a single data structure which contains multiple texts and their annotations. Just like we can regard _Venetian Epigrams_ as a whole as a sort of a constellation of epigram versions, rather than a unitary work in a more traditional sense, at a higher zoom level we can regard a single snapshot as a constellation of alterations within an epigram's version.
+A snapshot is thus a single data structure which contains multiple texts and their annotations. Just like we can regard VE as a whole as a sort of a constellation of epigram versions, rather than a unitary work in a more traditional sense, at a higher zoom level we can regard a single snapshot as a constellation of alterations within an epigram's version.
 
-Alteration stages are like stars derived from the same nebula, which is the creative process we focus on. The weaker light from these stars and from the nebula itself is the effect of this generation process. The bright stars are our text alteration stages; and the back­ground light of the nebula is the annota­tions, scattered all over the sheet, and hinting at the operations, which generated text versions.
+Alterations are like stars derived from the same nebula, which is the creative process we focus on. The weaker light from these stars and from the nebula itself is the effect of this generation process. The bright stars are our text alteration stages; and the back­ground light of the nebula is the annota­tions, scattered all over the sheet, and hinting at the operations, which generated text versions. This light is what got captured by our material text carrier; we might see it as our telescope, which allows us to look at that light coming from the past. Telescope power is limited; observation provides facts and some clues, and scholarly **interpretation** does the rest. So, the astronomer here is the scholar who interprets the carrier to re­construct the creative process behind it, just like the genesis of a constellation could be reconstructed from the nebula including it.
 
-This light is what got captured by our material text carrier; we might see it as our telescope, which allows us to look at that light coming from the past.
-
-Of course, telescope power is limited; **observation** provides facts and some clues, and scholarly **interpretation** does the rest. So, the astronomer here is the scholar who interprets the carrier to re­construct the creative process behind it, just like the genesis of a constellation could be reconstructed from the nebula including it.
-
-From a general point of view, data on our carriers are signs: some of them represent text (letters and punctuation); others are any sort of graphical signs (lines, arrows, shapes, callouts...) hinting at a specific change in the text. For instance, a line stroke on a word hints at its deletion.
+From a general point of view, data on our carriers are **signs**: some of them represent text (letters and punctuation); others are any sort of graphical signs (lines, arrows, shapes, callouts...) hinting at a specific change in the text. For instance, a line stroke on a word hints at its deletion.
 
 These signs represent the more "objective" layer of data. Of course, even at this level there are cases where reading a sign is an act of interpretation, because of its material state; but in general, these signs represent our objective data. Then, it's up to scholarly interpretation to infer the changes on text implied by these signs, and if not their order, at least their grouping so to define various alteration stages. The process is a necessarily subjective reconstruction, based on the hints provided by our visual evidence.
 
-While a carrier is just the material support of signs, these signs and all the abstractions derived from them (operations and versions) constitute the snapshot.
-
-Modeling such a snapshot is challenging as we need to compose multiple **tensions**:
+While a carrier is just the material support of signs, these signs and all the abstractions derived from them (operations and versions) constitute the snapshot. Modeling such a snapshot is challenging as we need to compose multiple **tensions**:
 
 - _single/multiple_: the single, uniform nature of the creative process applied on what we consider one text with many alterations (rather than totally different texts), and the multiple alterations which are its effect.
 - _objective/subjective_: the objective layer of the carrier vs. the subjective interpretation of it;
@@ -97,11 +87,9 @@ Modeling such a snapshot is challenging as we need to compose multiple **tension
 
 ## Single vs. Multiple: Chain
 
-As for single vs. multiple texts, the snapshot requires a _single_ data structure to represent _multiple_ texts.
+The snapshot requires a _single_ data structure to represent _multiple_ texts, which mostly represent relatively moderate deviations from the base one. If we look at the text as a string of characters, to build a new alteration we just have to _combine_ these characters in a _different_ way, possibly adding new characters (when we insert or replace something).
 
-If we look at the text as a string of characters, to build a new alteration we just have to combine these characters in a different way, possibly adding new characters (when we insert or replace something).
-
-For instance, consider a text like "a sample text" (Figure 2). We can represent it as a set of graph nodes, each repre­sen­ting a single character, chained into a se­quence. Nodes are connected by links, which carry the identifier of the alteration they represent (here `v0`, the base text).
+For instance, consider a text like "a sample text" (Figure 3). We can represent it as a set of graph nodes, each repre­sen­ting a single character, chained into a se­quence. Nodes are connected by links, which carry the identifier of the alteration they represent (here `v0`, the base text).
 
 ```mermaid
 flowchart LR;
@@ -119,13 +107,13 @@ e2(e) -->|v0| x
 x -->|v0| t
 ```
 
-- _Figure 2: Text as a directed graph_
+- _Figure 3: Text as a directed graph_
 
 As this is our base text, all the links have version 0. These links connect the cha­racters to form our text. Whenever an operation is executed, it generates a new version with a progressive number, adding _new links_ tagged for that version.
 
 Now say that in our manuscript there is a line stroke on "sample" and this hints to a deletion of that word. This delete operation produces another alteration, `v1`. As we're using a single data structure to represent multiple strings of text, an efficient way to represent a change in it is recombining the same nodes in a different way.
 
-A new combination implies the addition of a new set of links, for the next version, v1. Most of them will be equal, except that to delete the word "sample" we add a bypass, from the character at its left to the cha­racter at its right. The new set of links connects the space before "sample" to the initial letter "t" of "text". This way, we do not touch existing nodes; we just add a new set of links, to connect them in a different way (Figure 3).
+A new combination implies the addition of a new set of links, for the next version, v1. Most of them will be equal, except that to delete the word "sample" we add a bypass, from the character at its left to the cha­racter at its right. The new set of links connects the space before "sample" to the initial letter "t" of "text". This way, we do not touch existing nodes; we just add a new set of links, to connect them in a different way (Figure 4).
 
 ```mermaid
 flowchart LR;
@@ -147,7 +135,7 @@ x -->|v0| t
 x -->|v1| t
 ```
 
-- _Figure 3 - Deleting a word_
+- _Figure 4 - Deleting a word_
 
 This results in a new version of our text: "a text", corresponding to alteration `v1`. We cre­ated it by just adding links and reusing nodes, guided by a delete operation.
 
@@ -156,13 +144,13 @@ If you start from the first character to the left, and follow links with a speci
 - `v0`: "a sample text"
 - `v1`: "a text"
 
-Again, say that in our manuscript the "x" letter of "text" is circled, and at the top of the text there is an isolated circled "s" letter. Our interpretation of these signs (two circles around two letters) is that they hint at a replace operation, which changes "text" into "test" (Figure 4).
+Again, say that in our manuscript the "x" letter of "text" is circled, and at the top of the text there is an isolated circled "s" letter. Our interpretation of these signs (two circles around two letters) is that they hint at a replace operation, which changes "text" into "test" (Figure 5).
 
 ![manuscript](img/asampletext.png)
 
-- _Figure 4: a mock manuscript with annotations hinting at changes_
+- _Figure 5: a mock manuscript with annotations hinting at changes_
 
-We are thus going to use a replace operation to add a new set of links for alteration `v2`, which also implies the addition of a new "s" node to the set of character nodes (Figure 5).
+We are thus going to use a replace operation to add a new set of links for alteration `v2`, which also implies the addition of a new "s" node to the set of character nodes (Figure 6).
 
 ```mermaid
 flowchart LR;
@@ -188,7 +176,7 @@ x -->|v1| t
 s2(s) -->|v2| t
 ```
 
-- _Figure 5: Replacing a character ("x" → "s") in "text"_
+- _Figure 6: Replacing a character ("x" → "s") in "text"_
 
 Now we have 3 texts:
 
@@ -457,11 +445,11 @@ This way, we get seamlessly from a text-based description (in operation features
 
 ### Signs Classification
 
-In this symbolic diplomatic model, signs get a pragmatic classification which is also functional to their graphical rendition. This can be sampled with Figure 6:
+In this symbolic diplomatic model, signs get a pragmatic classification which is also functional to their graphical rendition. This can be sampled with Figure 7:
 
 ![signs on carrier](img/wund.png)
 
-- _Figure 6: a couple of words on an autograph sheet_
+- _Figure 7: a couple of words on an autograph sheet_
 
 This image shows the end of a line ("... Wund:"); below and slightly to the left of the final word "Wund:", a replacement word "Wunder." has been written.
 
