@@ -108,7 +108,8 @@ In the above text:
 
 The only features we add here are:
 
-- `version`, to mark the alteration as a stage.
+- `version`, to mark the alteration as a stage. As signaled by the prefixed `*`, this is a "global" feature, i.e. it injects into the text as a whole.
+- `reason`, to specify the reason for an operation.
 
 ### Alterations
 
