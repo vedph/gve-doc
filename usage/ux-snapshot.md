@@ -6,198 +6,501 @@ nav_order: 3
 ---
 
 - [Editor - Snapshot Part](#editor---snapshot-part)
-  - [Text Tab](#text-tab)
-    - [Text Tab - Base Text](#text-tab---base-text)
-    - [Text Tab - Result](#text-tab---result)
-  - [Operations Tab](#operations-tab)
-  - [Editing Operation](#editing-operation)
-    - [Operation Features](#operation-features)
-  - [Visualizing Operations](#visualizing-operations)
+  - [Key Concepts](#key-concepts)
+    - [Base Text and Characters](#base-text-and-characters)
+    - [Operations](#operations)
+    - [Versions](#versions)
+    - [Features](#features)
+    - [Sources, Rank, and Groups](#sources-rank-and-groups)
+  - [The Screen](#the-screen)
+  - [Quick Start](#quick-start)
+  - [Simple Editor](#simple-editor)
+    - [Text Pane](#text-pane)
+    - [Operations Pane](#operations-pane)
+    - [How Your Edits Are Kept](#how-your-edits-are-kept)
+  - [Advanced Editor](#advanced-editor)
+    - [Text Tab](#text-tab)
+    - [Operations Tab](#operations-tab)
+    - [Operation Editor](#operation-editor)
+    - [Features Editor](#features-editor)
+    - [Result](#result)
+  - [Text Views](#text-views)
+  - [Rendition](#rendition)
+  - [Keyboard Shortcuts](#keyboard-shortcuts)
+  - [DSL Reference](#dsl-reference)
+    - [Lines](#lines)
+    - [Text Values](#text-values)
+    - [Operation Lines](#operation-lines)
+    - [References](#references)
+    - [Source Lines](#source-lines)
+    - [Feature and Group Lines](#feature-and-group-lines)
+    - [A Complete Example](#a-complete-example)
+  - [Messages and Troubleshooting](#messages-and-troubleshooting)
 
 # Editor - Snapshot Part
 
-The snapshot part is the core of the GVE edition and implements the [snapshot model](../model/snapshot.md).
+The snapshot part is the core of a GVE edition. It implements the [snapshot model](../model/snapshot.md): a **base text**, plus the **operations** which transform it into its later versions. Each operation carries metadata describing it, including its visual appearance on the document.
 
-Although the model is simple, the UI provides a lot of editing functions on top of it, grouped in 3 main sections:
+You can edit a snapshot in two ways, which work on the same data and can be freely alternated:
 
-- text tab: base text.
-- operations tab: operations applied to the base text.
-- snapshot rendition: visual rendition of the snapshot.
+- the **simple editor**, where you write operations as short lines of text, like `replace "sample" with "test"`, while seeing the text they apply to. This is the fastest way for most of the work.
+- the **advanced editor**, where you edit operations one at a time in forms, and inspect the result of each operation in detail.
 
-Typically, you fill this part as follows:
+Below both editors there is always the **rendition**, an animated view of the text changing through its versions.
 
-1. enter a base text. This is the text you start from. This usually is done only once as the very first task.
-2. enter as many operations as required to describe all the alterations of this text, one after another. Usually, you want also to encode the corresponding visual layer, by adding more features to each operation.
-3. whenever you add operations, you can check their output by running them and looking at the resulting texts and at the snapshot rendition.
+## Key Concepts
 
-## Text Tab
+### Base Text and Characters
 
-### Text Tab - Base Text
+The **base text** is the text you start from, usually entered once, as the first thing. Every character in it has a numeric **ID**, starting from 1, shown below the character. IDs never change and are never reused:
 
-The text tab contains the collapsible **base text section**, where you enter the base text, usually just once. So, this is usually collapsed to give more room to the UI.
+- characters added by operations get new IDs, following the highest one.
+- deleted characters keep their IDs. Even if the same character is later added again in the same place, it is a new character, with a new ID. This mirrors a sheet of paper, where whatever is written stays there, even when crossed out.
 
-![base text](img/ed-snapshot-base.png)
+So, IDs are progressive in the base text, but later versions may have gaps, or IDs out of order: never assume that they are consecutive.
 
-When you create a new snapshot, the first thing you must do is setting the base text by clicking the _base text_ button in this section and then typing or pasting it in the popup.
+The end of each line is a line feed character, shown as `↓`.
 
-> ⚠️ WARNING: setting the base text has the effect of clearing all the operations! This is required, because all operations depend on it, and become meaningless once you change the base text. If you happen to find out that your base text needs some changes after you have entered operations, you can anyway copy them (with the Copy DSL operations button) and paste them back later (with the Add operations batch button); you will then have to adjust their coordinates according to your changes.
+### Operations
 
-Once you set the base text, this gets displayed here character by character:
+Each operation takes a text (its **input**) and produces another one (its **output**). There are 8 types:
 
-- each character gets a **numeric ID** (starting from 1) which uniquely identifies it within this snapshot. Numeric IDs are never reused: once an ID is assigned, is stays assigned to that specific character forever (in the context of this snapshot), even if an operation deletes them. The ID is displayed below each character.
-- alternatively, you can display the 0-based **index** of each character in its text: use the `#` button to toggle this mode. This is used when you must refer to a specific sequence of character and their IDs are not consecutive.
-- the end of each line is explicitly marked by a **line-feed** character (LF, represented with a down arrow). After this, the next line is displayed below the previous one. Each line is numbered for your convenience, starting from 1.
-- you can type text in the **search box** to highlight all the matches in the displayed text.
-- you can click a character to **select** it. Once this is done, you can Ctrl+click another character to select the whole span of characters from the first to the last clicked. In both cases, the current selection is displayed next to the search box, like `7x3`, where `7` is the ID of the first selected character and `3` is the length of the selected text span.
-- the **copy button** allows you to copy the selected text.
-- the **copy coords** button allows you to copy the coordinates of the selected text.
+| type        | simple editor     | what it does                                                       |
+| ----------- | ----------------- | ------------------------------------------------------------------ |
+| annotate    | `annotate`        | attaches metadata to a span of text, or to the whole text          |
+| replace     | `replace`         | replaces a span with a new text                                    |
+| delete      | `delete`          | deletes a span                                                     |
+| add-before  | `add ... before`  | adds a new text before a character                                 |
+| add-after   | `add ... after`   | adds a new text after a character                                  |
+| move-before | `move ... before` | moves a span before a character                                    |
+| move-after  | `move ... after`  | moves a span after a character                                     |
+| swap        | `swap`            | swaps two spans                                                    |
 
-### Text Tab - Result
+⚠️ **Annotate is the only type which does not change the text.** Choose the type by this rule, whatever the visual appearance:
 
-The result section contains all text alterations resulting from operations. Every operation gets an input text, and transforms or annotates it in some way, producing an output text.
+- if the text does not change, it is an annotation, even when the sign looks like text: e.g. numbers written above some words to reorder them, or a letter numbering an epigram in a collection.
+- if the text changes, even by a single character, it is not an annotation.
 
-![result](img/ed-snapshot-result.png)
+### Versions
 
-The result shows a "map" of all the alterations to the right:
+Each version of the text has a **tag**: `v0` is the base text, `v1` the output of the first operation, `v2` that of the second, and so on. Normally, each operation takes as its input the output of the previous one.
 
-- each alteration is **labelled** with the ID of its input and output texts. For instance, `v0 ▶ v1` means that the input is `v0` (=the base text) and the output is `v1`.
-- click the small **copy button** next to this label to copy the corresponding output text.
-- click the text to see its **detail** in the result pane. The detail works much like the base text view: it displays the text character by character, with all the features already described above. Additionally, you can inspect features attached to each alteration text and each character in it. When you click a character, at the bottom you will see (if present):
-  - at the left, all the global features attached to the text as a whole.
-  - at the right, all the features attached to the character you clicked.
+Most outputs are just steps towards a meaningful state of the text. The outputs which represent a real [alteration stage](../model/snapshot.md#alteration-stages) are **staged versions**. You mark one by adding to its operation a global `version` feature, with the stage label as its value (e.g. `AS1`). You can jump directly to staged versions in the result and in the rendition.
 
-In addition to the map, two dropdown controls at the top left of the results section can be used to:
+In rare cases you may want several changes to start from the same text, rather than following each other. You can then set the **input tag** of an operation to an earlier version (branching). The output tag is assigned automatically: set it only in special cases.
 
-- pick any given **staged alteration** from the list of all staged alterations. While each operation has its tagged output, only some of them are explicitly tagged by users as "staged", i.e. representing a specific state of the text ideally reconstructed as a waypoint along the full transformation path.
-- pick any **tagged output** from the list of all outputs. Each operation has its tagged output, progressively numbered after `v0` (which is the base text): `v1`, `v2`, etc.
+### Features
 
-## Operations Tab
+Features are the metadata of an operation: name=value pairs which describe its meaning (e.g. an editorial comment) and its visual layer (e.g. color, position, hints drawn on the text). Your project defines the names, and for many of them a list of values to pick from.
 
-This tab contains the list of the operations which transform the base text, in their execution order. In most cases this is a linear sequence, so that the output of each operation is the input of the next one.
+When an operation runs, its features are injected into its output: into the characters it affects, or, for global features, into the output text as a whole. How they combine with the features already present depends on:
 
-![operations](img/ed-snapshot-ops.png)
+- the **set policy**:
+  - _multiple_: the feature is added, even when a feature with the same name is already present.
+  - _single_: the feature replaces any feature with the same name.
+  - _single-first_: the first value replaces any feature with the same name; the next values are added.
+- the **flags**:
+  - _negated_: removes the feature with that name (and value, if given), instead of adding it.
+  - _global_: applies to the whole output text, rather than to the characters.
+  - _short-lived_: applies only to this operation's output, and is removed by the next operation.
 
-The **top toolbar** contains these controls (from left to right):
+See [operations](../model/snapshot.md#operations) for more details, and the [conventions](gve-conventions.md) for the features used in GVE projects. Two features are worth knowing from the start:
 
-- **feature details toggle**: toggles the display of features details in the list of operations. This is useful to look at all operations with their features at a glance.
-- **autorun toggle**: toggles autorun, which runs operations whenever you save a new one. This is rarely used though, as it might slow down your data entry flow.
-- **copy operations DSL**: copies the DSL text representing all the operations entered in this snapshot, one per line. This uses a [domain specific language](../model/snapshot.md#operations-dsl) (DSL) to represent operations and their metadata in a compact, plain-text form. You can also use this feature to clone all the operations at once into another snapshot (via the batch add button).
-- **copy snapshot raw data**: copies the base text and its operation in a machine-ready JSON format. This is mostly used for advanced scenarios or diagnostic purposes.
-- **clear operations**: clear all the operations (you will be prompted for confirmation).
-- **add a batch of operations**: add multiple operations at once, from their DSL-based text representation.
-- **add features or sources** to a subset of operations: often, you want to add a feature (like text color) or source (like hand) to a set of operations at once. To this end, you can use this box: just enter the range(s) of operations you target, separated by commas, like `2, 5-7, 9` (=operations 2, 5, 6, 7, 9), and click either the pen-like button to add a feature, or the people-like button to add a source. A corresponding editor will open targeting all the selected operations (these will be highlighted in the list).
-- **add a new operation**: adds a single operation at the bottom of the list. You can then move it if needed.
+- `log`: a global feature summarizing in plain words what the operation does. It is shown while playing the rendition.
+- `version`: the global feature marking a staged version (see above).
 
-> Note that when adding features/sources to a set of operations, the edited features/sources are blindly added to the target operations, whether they already included them or not. This is because it is perfectly legal to have multiple sources or features, so it is often the user's responsibility to determine this behavior. Thus, be sure you get the intended results when using this command. In most cases this does not pose issues, because this command is typically used when you want to populate a newly entered set of operations all at once with a given feature or source.
+### Sources, Rank, and Groups
 
-The **list of operations** includes one row per operation, with these columns:
+- **Sources**: who or what made the change. Each has a type (e.g. a hand) and an ID (e.g. the author), plus an optional rank and note.
+- **Rank**: how certain the operation is. 0 means not specified; by convention, 1 is sure, 2 probable, 3 dubious, and so on.
+- **Group ID**: a short label you choose to bind logically connected operations. For instance, when numbers written above 3 words mean that they must be reordered, you have 3 annotations (the numbers) and a move (the reordering): you can give all of them the group `reorder`.
 
-- the operation's position (1, 2, etc.). Note that this is not an identifier: if you reorder or delete operations, this number will change.
-- actions buttons for the operation:
-  - edit
-  - delete
-  - run operations up to this operation
-  - clone operation
-  - move operation up
-  - move operation down
-- the operation's ID. This is a unique alphanumeric ID assigned by software to each operation.
-- the operation's type.
-- the operation's coordinates relative to the text it affects:
-  - `at`: the coordinate to the first selected character.
-  - `run`: the number of characters to select starting from `at`.
-- the text value of the operation when it adds new text (i.e. it is a replace or add operation).
-- the group ID (`gid`) of the operation. This is an arbitrary human-friendly ID manually assigned by users to group logically connected operations together.
-- the operation's features.
-- the operation's sources count. Hovering the mouse on the count will show the sources identifiers.
+## The Screen
 
-## Editing Operation
+![the snapshot editor](img/ed-snapshot-overview.png)
 
-When you click the pen button next to an operation or you add a new operation, the operation editor becomes visible.
+The editor fills a fixed height in the page. At the top are the tabs of the two editors (_simple_ and _advanced_), and a toolbar with:
 
-![editing operation](img/ed-snapshot-op01.png)
+- **maximize** (↗): fills the whole browser window with the editor; click it again to restore it.
+- **close**: closes the editor, discarding your unsaved changes.
+- **save**: saves the snapshot. It is disabled while the snapshot is not valid (e.g. it has no base text) or while operations are running. It is not shown when you are not allowed to edit.
 
-- **ID**: the operation's ID is automatically generated and is not editable. It is displayed next to the type selector for your reference, even though it has almost no use while editing. A unique ID for each operation is anyway required to be able to deep link it or export the snapshot into other formats while preserving entities identity.
-- **type**: select the operation's type. This should be your first task, because the UI can change according to the type selected.
-- **at**, **run**: these coordinates define the input of the operation. Move operations also add **to**, and swap operations add a **to run** too. In most cases the coordinates refer to character identifiers. So, `7x2` means that we select the character with ID 7 and that with the subsequent ID 8. Note that nothing ensures that identifiers will be consecutive. This is very often the case, because the base text adds most of the characters once, and IDs are generated as a progressive number. So, in the base text (`v0`) effectively the first character has ID=1, the second has ID=2, and so forth. Yet, operations can disrupt this order, by deleting, inserting or moving characters. So, _you must not assume that IDs are progressive_; just pick them by inspecting the base text or the result of the operation before the one you are editing. If you need to select a span of characters having non-progressive IDs, check the `idx` (=**index**) option to use a 0-based index instead of an ID. In this case, a coordinate like `7x2` no longer means IDs 7 and 8, but characters at index 7 and 8, whatever their IDs. Note that the index is 0-based, meaning that the first character is 0, the second is 1, and so forth.
-- **value**: here you enter the text value for those operations which introduce new text. These are replace and add operations. So, to replace characters with ID 7 and 8 with a new character "X" you use a replace operation with coordinates 7x2 and value=`X`.
+The **rendition** is at the bottom. Drag the bar between the editors and the rendition to resize them (or click it and use the arrow keys); the size is remembered.
 
-> Note that all characters which get added are assigned a new ID, always following the progressive numbering rule. So, if your base text has 100 characters it will start with IDs 1 to 100; if you then add "abc", the characters will be assigned IDs 101, 102, and 103. In this model every added character gets its own unique ID and retains it forever, as it continues to be present in the chain structure even when deleted or replaced. So, even if you delete a character and later re-add it in the same position, the new character is not the same of the original one, and will thus be assigned a new ID. This is consistent with a model typically representing a sheet of paper where once you write something it stays there forever; you can cross it out, overwrite it, or use any other signs meant to efface it, but nonetheless it stays on this sheet even when it is no longer meant to be part of the text.
+A thin bar moving along the top edge means that the operations are running on the server.
 
-- **peep window**: this control is displayed at the right of the coordinates, and shows a "window" listing the text characters being selected by them. Whenever you change the coordinates, the window is updated automatically. You can drag the window to look at the characters before or after it, or use the buttons at its left and right edges for the same purpose. The numbers next to these buttons show the count of characters before and after the visible window. If your operation is using option `at as index`, the peep window will show indexes instead of identifiers.
-- **rank**: this numeric value represents the level of certainty you assign to the edited operation. Usually it is 0, meaning you do not care about it. You can set any positive value starting from 1, according to your convention, representing the certainty rank: 1=sure, 2=probable, 3=dubious, etc.
-- **group ID**: usually empty, unless you want to virtually group multiple operations together because they are somewhat logically connected. For instance, if a hand adds 3 numbers over 3 words to mean that they are to be reordered following these numbers, this is represented with 4 operations: 3 annotation operations for assigning numbers, plus a final move operation to effectively reorder these words. In this case these operations are clearly grouped into a single logical unit, so you can assign them the same group ID, which is just a human-friendly conventional string, like `reorder`.
-- **input and output tags**: these are rarely used, and in most cases are left empty. Usually operations are meant to be executed in a linear way, from the first to the last, so that the output of each operation is the input of the next one. So, `v0` is the input of the first operation, which outputs `v1`; `v1` is the input of the second operation, which outputs `v2`; and so forth. In some very complex reconstructions, you might want to "branch" this sequence of transformations so that multiple parallel changes stem from the same input, each following its own line. In this case you would specify the input tag here. Output tag is never specified, but it is there for completeness and for very peculiar scenarios which are outside the scope of this introduction.
+Only the save button saves your changes; switching tabs keeps them.
 
-### Operation Features
+## Quick Start
 
-Operations change or annotate text. Each operation can get metadata from an extensible set of so-called _features_. A feature is a name=value pair linked to an operation. Features not only encode metadata related to the interpretation and annotation of the text, but also represent their visual layer, when you want a symbolic reproduction of it too.
+1. Open the _simple_ tab. If the snapshot is new, type or paste the base text in the box at the left, and click _set base text_.
+2. In the pane at the right, write one operation per line, e.g. `replace ; at 4 with :`. The text at the left shows the text the operation applies to, highlighting what it refers to.
+3. Below each operation, add its features, one per line, starting with `-`: e.g. `- r_fore-color=orange`. Press **Ctrl+Space** whenever you want a list of choices.
+4. Run the operations with the ▶ button (or **Alt+Shift+R**), and check the result in the rendition.
+5. Click **save**.
 
-Operation features are listed under the corresponding panel in the operation editor (with an optional name filter to filter the list), including:
+Switch to the advanced editor when you prefer forms, need to add features or sources to many operations at once, or want to inspect each character of a result.
 
-- name;
-- value;
-- set policy (which determines the injection behavior of the feature into the output generated by the operation);
-- flags (negated, short-lived, global), each represented by an icon.
+## Simple Editor
 
-> See the documentation about the [snapshot model operations](../model/snapshot.md#operations) for an explanation of these additional metadata attached to each feature.
+![the simple editor](img/ed-snapshot-simple.png)
 
-- to **add a new feature**, click the `+feature` button;
-- to **edit a feature**, click its pen button;
-- to **remove a feature**, click its trash button.
+The simple editor has two panes side by side (one above the other when the editor is narrow): the text pane at the left, and the operations pane at the right. Drag the bar between them to resize them.
 
-When you edit a feature, you typically specify name and value. Typically the name is picked from a closed list, specific to each project; the value is either free or picked from a list, according to the name.
+### Text Pane
 
-![editing a feature](img/ed-snapshot-op02.png)
+The text pane shows any version of the text in a [text view](#text-views). When the snapshot has no base text yet, it shows instead a box where you type or paste it, with a _set base text_ button.
 
-Some features when selected can get **multiple values**, like the hint feature shown here. In this case:
+When the caret is on an operation in the operations pane, the text pane shows the operation's input version, highlighting the text the operation refers to. For a move or a swap, the destination or the second span is highlighted too. In the figure above, the caret is on the `replace` operation, and the semicolon it replaces is highlighted.
 
-- if the values are from a closed list, a new selector appears (the one with label "select value"); pick the value and click the `+` button to add it to the composite value textbox. There, each value is separated by a space.
-- for hints, you can have a prefix to target only one of the hint in the target value. By default, hint features apply to all hints selected, unless the property value starts with `@` followed by a space-delimited list of targets, ended by `:`; in this case, it applies only to those hints matching the list. Targets can be:
+The status bar below the text has:
 
-- _hint key strings_: applies to all hints with that key. E.g., `@alpha beta:e` applies to all hints with key `alpha` or `beta`.
-- _1-based ordinal numbers_: applies to the hint at that position in `r_hints`. E.g., `@1:e` applies only to the first hint, even if multiple hints share the same key.
-- _mixed_: `@1 beta:e` applies to the first hint (by position) and all hints with key `beta`.
+- the **version** selector, with buttons for the previous and next version. You can look at any version, but the highlights appear only in the input version of the current operation. Versions are computed in your browser as you type, so they are up to date even before you run the operations.
+- **new base text**: opens a box with the current base text, to change it. ⚠️ Setting a new base text removes all the operations (after asking for confirmation), because they depend on the text. To keep your work:
+  1. copy all the operations text (Ctrl+A, then Ctrl+C in the operations pane);
+  2. set the new base text;
+  3. paste the operations back. As they find their text by searching it, most of them will still work; those which no longer find their text are flagged as errors.
+- **run operations** (▶): runs the operations on the server, updating the rendition and the result.
 
-> When multiple targets match the same hint, ordinal-based overrides take precedence over key-based overrides, which take precedence over the wildcard (no `@` prefix).
+### Operations Pane
 
-Also, when picking a name **flags are automatically set** according to the nature of the selected feature. You can always override them if required, but usually this is not the case, and this automatic setting makes the edit easier and less error-prone.
+The operations pane is a code editor where you write the operations in the language described in the [DSL reference](#dsl-reference). For instance:
 
-## Visualizing Operations
+```txt
+replace ; at 4 with :
+  - r_hints=diagonal-stroke-down
+  - r_fore-color=orange
+  - *log:="Replace semicolon with colon."
+```
 
-In most cases, your operations not only encode text changes, but also provide a symbolic representation of their visual appearance in the document. This visualization leverages a complex, interactive [rendition](../model/rendition.md) which uses time to add a third dimension in the representation of such evolving texts.
+You can use the usual commands of code editors (e.g. Ctrl+Z to undo, Ctrl+F to find). The pane also helps you as you type:
 
-The editor embeds the viewer control to show this visualization whenever you want to check the result of your operations in its full evolution.
+- **colors** distinguish keywords, texts, features, sources, and comments.
+- **completions** appear automatically, or when you press **Ctrl+Space**. They offer:
+  - operation verbs and keywords;
+  - the words of the input text, to refer to them;
+  - feature names, with their labels (picking a name also inserts its usual operator);
+  - feature values, with a preview of hints;
+  - source IDs and types, group IDs, and version tags.
 
-![snapshot rendition](img/ed-snapshot-render.png)
+  Press Enter or Tab to accept a completion.
 
-The renderer gets its data updated whenever you run operations or you save the snapshot. Once updated, you can inspect the result by clicking its play button in the top toolbar, or just advance one operation at a time (forward or backward) with the other navigation buttons.
+  ![completions](img/ed-snapshot-completion.png)
 
-In short, the renderer provides these sections:
+- **hover** with the mouse on any part of a line to get an explanation of it.
+- **next:** in the status bar lists what can follow the caret: click an item to insert it. Items like `N`, `"text"`, or `"value"` just tell you what to type there.
 
-- **top toolbar**: from left to right:
-  - _navigation buttons_: first operation, previous staged version, previous version, next version, next staged version, last version;
-  - _play_: click to see the whole transformation advancing automatically;
-  - _reverse_: toggle to invert the time direction;
-  - _auto-forward on group_: toggle to keep moving to the next operation until it belongs to the same group;
-  - _compressed time_: toggle to compress the transformation play time by zeroing animations time;
-  - _zoom in_, _zoom out_, _fit to view_;
-  - _download SVG_: download the current rendition as an SVG image;
-  - _reset layout_: reset the renderer layout after you have variously resized its panels.
-  - _log display_: this displays the value of the log feature when present. The log feature is typically present in each operation and it shortly summarizes what it does. This is suggested to direct users attention to the operations as they are played and quickly explain their purpose.
-  - _alteration tags_ (current tag, alteration ordinal number, and total number of alterations).
+Problems are **underlined**: in red for errors, in yellow for warnings. Hover on an underline to read the message. The status bar shows the caret position (line and column) and the count of errors and warnings. Click the counts (or press F8) to go to the next problem.
 
-- **versions panel**: the list of all the alterations tags. Each has a color, an ordinal number, a tag, and a group ID when present. If you click the colored part all the visuals belonging to it are highlighted with its color. If you click the arrow button you jump to that alteration. If you toggle _staged only_ you will see only staged versions.
+![a problem](img/ed-snapshot-problem.png)
 
-- **version text**: the current text (A), the previous one (B, when different from A), and the differences between them. Its toolbar contains these buttons (from left to right):
-  - _copy text_;
-  - _toggle word wrap_;
-  - _increase or decrease font size_;
-  - _pin previous text_ (B): this "pins" the previous text to the currently displayed one so that until you do not unpin it the A text will be always compared to the pinned B text.
+Errors include both mistakes in writing a line (e.g. a missing keyword) and operations which cannot work. For example, in the figure the text `Goethe` is not found in the operation's input version. A warning is e.g. a text found more than once, where the first occurrence is used (see [references](#references)).
 
-- **details**: the details of the last run operation and those of the character you hover on with the mouse. Use this to quickly inspect features injected by operations to annotate their output text.
+### How Your Edits Are Kept
 
-You can drag the rendition to pan it and use the mouse wheel to zoom in and out (in addition to the zoom buttons).
+- A moment after you stop typing, valid operations are stored in the snapshot, so you see them immediately in the advanced editor. If _auto-run_ is on (in the advanced editor), they are also run. Remember that nothing is saved until you click save.
+- Your text keeps its comments, blank lines, and layout as long as you edit the operations here. If you change the operations in the advanced editor, the text is rewritten from them.
+- Operations keep their identity while you edit them, so their data which cannot be shown in the text are preserved.
+- While the text has errors, it is not stored. If you switch to the advanced tab or click save in this state, you are asked whether to **discard** your changes (going back to the last valid operations, and losing comments) or **stay** to fix them. Running the operations is not possible until you fix the errors.
 
-⚠️ Always remember to carefully distinguish between characters which are or become part of the text and those which represent other signs which do not represent the text you are encoding. For instance, a number or a letter added on top of an epigram's text to order it in a collection is not strictly part of the text, even if it visually is text (digits or letters). If instead you add a letter to a word in the epigram's text, this is a change in the text, and as for all such changes it must be encoded with an operation different from annotate.
+## Advanced Editor
 
-The _annotate_ type is the only operation type which does NOT alter the text. All other operations generate a different text as their output. So, always remember this rule when selecting the operations' type: if it does not change the text, then it's an _annotate_ operation, whatever its visual appearance (including text); if instead it does change the text, even in the slightest possible way, it must not be an _annotate_ operation.
+The advanced editor has two tabs, _text_ and _operations_, followed by the [result](#result) of the last run.
+
+### Text Tab
+
+The text tab has the collapsible **base text** panel. Expand it to:
+
+- click _base text_ to type or paste the base text in a dialog. ⚠️ As in the simple editor, setting the base text removes all the operations.
+- copy the base text.
+- see the base text in a [text view](#text-views). The coordinates of the span you select there (like `7×2`) are used as the coordinates of the next operation you add.
+
+### Operations Tab
+
+![operations list](img/ed-snapshot-adv-ops.png)
+
+The toolbar contains, from left to right:
+
+- **feat. details**: shows the features (name=value) of each operation in the list, instead of their count and the input and output tags.
+- **auto-run**: runs the operations after each change. It also previews the operation you are editing.
+- **copy DSL**: copies all the operations as text in the [backend DSL](../model/snapshot.md#operations-dsl), a language different from that of the simple editor. You can paste it in the batch dialog of another snapshot.
+- **copy JSON**: copies the base text and the operations in JSON format, for technical uses.
+- **clear**: removes all the operations, after asking for confirmation.
+- **batch**: opens a dialog where you paste operations written in the backend DSL, to append them to the list.
+- **operations range**: type the numbers of some operations, like `2, 5-7, 9`. Then click the people icon to add a source to all of them, or the pen icon (or press Enter) to add features. The targeted operations are highlighted. The new items are added even when an operation already has them, so check the result.
+- **run** (Alt+Shift+R): runs all the operations.
+- **operation** (Alt+Shift+N): adds a new operation at the end of the list (once the base text is set).
+
+The list has one row per operation, in execution order. Its columns are:
+
+- **nr.**: the position of the operation, which changes when you move or delete operations.
+- the action buttons: edit, delete, run up to this operation, duplicate, move up, move down.
+- **ID**: assigned automatically.
+- **type**.
+- **at** and **run**: the coordinates of the operation (see [below](#operation-editor)).
+- **value**: the new text of a replace or add.
+- **itag** and **otag**: the input and output tags, when set explicitly.
+- **gid**: the group ID.
+- **feats**: the count of features. For an operation marking a staged version, a badge shows the stage label.
+- **src**: the count of sources. Hover on it to see them.
+
+### Operation Editor
+
+Click the edit button of an operation, or add a new one, to open its editor.
+
+![operation editor](img/ed-snapshot-adv-op.png)
+
+Its _general_ tab has:
+
+- the operation's **ID**, for your reference.
+- **type**: pick it first, as the other fields depend on it.
+- **at** and **run**: the first character and the number of characters the operation applies to. For move operations there is also **to** (the destination), and for swap operations also **to run**.
+  - `at` is normally a character ID: e.g. at 7 with run 2 means the character with ID 7 and the one following it in the text. When the IDs you need are not consecutive, check **idx** to use instead the 0-based position of the character in the text.
+  - while you edit an operation, selecting a span in the text view of the [result](#result) sets these coordinates.
+- **value**: the new text, for replace and add operations.
+- a **peephole**, showing the characters selected by the coordinates. Drag or scroll it to see more text, or use the arrows at its edges (the numbers count the characters before and after it). Double click it to recenter it.
+- **rank**, **group ID**, **input tag** (blank: the output of the previous operation), and **output tag** (blank: automatic).
+- the **operation features**, in a [features editor](#features-editor).
+
+Its _sources_ tab lists the sources of the operation. Add one with the _source_ button (Alt+Shift+S), and edit or delete it with its buttons. Each source has a type, an ID, an optional rank, and an optional note.
+
+The buttons at the bottom are:
+
+- **discard**: closes the editor without changing the operation.
+- **preview**: runs the operations up to this one, with your unsaved changes (not available for new operations).
+- **edit previous/next operation**: moves to the previous or next operation. If you made changes, you are asked whether to discard them: save them first if you want to keep them.
+- **save**: saves the operation into the list. As with all changes, it is saved to the database only with the editor's save button.
+
+### Features Editor
+
+The features editor lists the features with their name, value, set policy, and flags (shown as icons). Above the list there are:
+
+- **filter**: shows only the features whose name includes the text you type.
+- **+ feature** (Alt+Shift+F): adds a feature.
+- **copy**: copies the features you checked. The checkbox in the list header checks all the listed features.
+- **paste**: adds the copied features, also in another operation or snapshot. They follow their set policy: a _multiple_ feature is added; a _single_ one replaces the feature with the same name; for _single-first_, the first one replaces, and the others are added.
+
+Each feature has an edit and a delete button. Editing it opens the feature editor:
+
+![feature editor](img/ed-snapshot-adv-feature.png)
+
+- **name**: pick it from the list. This also sets the set policy and the flags usually required by that feature, so you rarely need to change them.
+- **value**: type it, or pick it from the list when the feature has a closed set of values.
+- **set policy** and the flags **negated**, **short-lived**, and **global**.
+- a **preview**, for hints.
+
+Some features, like hints, can have **multiple values**, separated by spaces. For them, pick a value in _select value_, and click **+** to append it to the _composite value_.
+
+Hint properties can target only some of the hints of their operation with a **prefix** (in the feature editor, type it in the _prefix_ field): `@`, followed by a space-separated list of targets, and `:`. A target is either:
+
+- a hint **key**: e.g. `@alpha beta:` targets all the hints with key `alpha` or `beta`.
+- a 1-based **ordinal**: e.g. `@1:` targets only the first hint listed in the hints feature, even if other hints have the same key.
+
+Targets can be mixed, like `@1 beta:`. Without a prefix, the value applies to all the hints. When more values target the same hint, an ordinal wins over a key, and a key over a value without prefix. See [hints](hints.md) for more.
+
+### Result
+
+![result](img/ed-snapshot-adv-result.png)
+
+After running the operations, the advanced editor shows their result:
+
+- at the right, a **map** of all the steps, like `v0 ▶ v1`, each with its output text. Click a text to show it in detail, or use its copy button to copy it.
+- at the top left, pick a **stage** (a staged version) or a **tag** (any version) to show it in detail.
+- the detail shows the version in a [text view](#text-views), where the characters the operation worked on are in orange. Click a character to see its features and the version which introduced it; select a span to see the features shared by its characters. The global features of the version (like its `log`) are shown below.
+
+## Text Views
+
+The base text, the versions, and the results are all shown in the same kind of text view: one box per character, with its ID below it. Lines are numbered at the left.
+
+- **select**: click a character, drag over more characters, or Shift+click to extend the selection. With the keyboard (after clicking the view):
+  - arrows move the selection (with Shift, they extend it);
+  - Home/End go to the start/end of the line, Ctrl+Home/End to the start/end of the text;
+  - Ctrl+A selects all, Esc clears the selection, Ctrl+C copies the selected text.
+- **zoom**: use the slider or Ctrl+mouse wheel. Reset it with the button next to the slider.
+- **find**: type in the find box to highlight all the matches, and move through them with the arrow buttons (or Enter and Shift+Enter). Search ignores case, unless you toggle **Aa**. Keep the link toggle on to find words; when off, it finds only single characters. Matches never span more lines.
+- **coordinates**: shows the selection, like `7` or `7×2` (the ID of the first character, and the count of characters). You can also type coordinates there to select them.
+- **copy** buttons: copy the selected text, or its coordinates.
+- **#**: shows the 0-based position of each character in the text, instead of its ID.
+- **collected IDs**: double click characters to collect their IDs in a list, which you can copy or clear.
+
+## Rendition
+
+![rendition](img/ed-snapshot-rendition.png)
+
+The rendition shows the text as it changes from one version to the next, with the visual signs described by the features (see [rendition](../model/rendition.md)). It is updated whenever the operations run, from either editor.
+
+Its toolbar has, from left to right:
+
+- **navigation**: first version (Home), previous staged version, previous version (←), next version (→), next staged version, last version (End). You can also type a digit to jump to a version.
+- **play** the versions as a slideshow; **reverse** its direction; **auto-forward on group**, to play together the operations of the same group; **compressed time**, to skip the animations.
+- **zoom in** (+), **zoom out** (-), **fit to view**; **download SVG**, to save the current picture; **reset layout**, to restore the default size of the panels.
+- the **log** of the current operation, and the current version with its position, like `v5 (6/24)`.
+
+Its panels are:
+
+- **Versions**: all the versions, with their colors and groups. Click the color of a version to highlight its signs in the picture (up to the current version), and its arrow to go to it. Check _staged only_ to list only the staged versions.
+- **Text Rendition**: the picture. Drag it to move it, and use the mouse wheel to zoom it.
+- **Version Text**: the current text (A) and the previous one (B), with their differences. Its buttons copy the text, toggle word wrap, change the font size, pin the B text (to compare the next versions with it), and swap the direction of the comparison.
+- **Details**: the current operation, and the features of the version. Hover on a character to see its features, and lock them to keep them. Check _hidden features_ to also see the technical ones.
+
+Drag the borders between the panels to resize them.
+
+## Keyboard Shortcuts
+
+| keys        | action                                                                       |
+| ----------- | ---------------------------------------------------------------------------- |
+| Alt+Shift+R | run the operations (in the simple editor, only when its text has no errors)  |
+| Alt+Shift+N | add a new operation (advanced editor)                                        |
+| Alt+Shift+F | add a new feature (features editor)                                          |
+| Alt+Shift+S | add a new source (operation editor)                                          |
+| Ctrl+Space  | show completions (simple editor)                                             |
+| F8          | go to the next problem (simple editor)                                       |
+
+See also the keys of the [text views](#text-views) and of the [rendition](#rendition).
+
+## DSL Reference
+
+This is the language of the operations pane in the simple editor.
+
+### Lines
+
+Each line is one of these, according to its first character (ignoring spaces):
+
+| first character  | line                                                         | example                 |
+| ---------------- | ------------------------------------------------------------ | ----------------------- |
+| `#`, or blank    | a comment, ignored                                           | `# line 4`              |
+| `$`              | a [source](#source-lines)                                    | `$goethe:hand`          |
+| `-`              | a [feature](#feature-and-group-lines) of the operation above | `- r_fore-color=orange` |
+| `@`              | the [group](#feature-and-group-lines) of the operation above | `@reorder`              |
+| anything else    | an [operation](#operation-lines)                             | `delete "," at 3`       |
+
+Spaces separate the parts of a line; their number does not matter. By convention, feature and group lines are indented by 2 spaces.
+
+### Text Values
+
+A text (`STRING` below) is either a single word, like `sample`, or a text in double quotes, like `"hab ich gekannt "`. Use quotes when the text:
+
+- contains spaces, quotes, or backslashes, or is empty (`""`);
+- is one of the keywords: `annotate add replace delete move swap before after with in at from end`;
+- is a number (which would be read as an ordinal), or starts with `(`, `[`, or `^`.
+
+Inside quotes, write `\"` for a quote, `\\` for a backslash, `\n` for a line feed, and `\t` for a tab.
+
+### Operation Lines
+
+```txt
+annotate [REF]
+add STRING before|after REF
+replace REF with STRING
+delete REF
+move REF before|after REF
+swap REF with REF
+```
+
+`REF` is a [reference](#references) to the text the operation works on. For example:
+
+- `annotate W at 2`: annotates the `W` in line 2.
+- `annotate`: annotates the whole text.
+- `replace ; at 4 with :`
+- `delete 1 "biſt "`
+- `add ſt before 1 en`. `before` refers to the first character of the reference, and `after` to its last character: so, `add "." after lines` adds a dot after the `s` of `lines`. The same holds for the destination of `move`.
+- `move "hab ich gekannt " before und at 5`
+- `swap alpha with beta`
+
+An operation line can also have:
+
+- at its start, **version tags** in parentheses: `(v2)` sets the input version (for branching); `(v2:v9)` also sets the output version, and `(:v9)` only the output version. These are rarely needed.
+- at its end, the **rank**: `^` followed by a number, e.g. `delete "," at 3 ^2`.
+
+### References
+
+A reference finds a span of text in the operation's input version:
+
+```txt
+[ORDINAL] STRING [in [ORDINAL] STRING] [at|from LINE] [from end]
+```
+
+- `STRING` is the text to find. The search is case-sensitive, and finds any text, not only whole words: e.g. `e` is found in `sample`.
+- `ORDINAL` picks one of its occurrences: `2 and` is the second `and`. A number is an ordinal only when a text follows it: `delete 12` deletes the text `12`, while `delete 2 "12"` deletes its second occurrence.
+- `in` finds the text inside another, larger text: `e in sample` is the `e` of `sample`. The ordinal of the first text counts inside the container, which can have its own ordinal.
+- `at LINE` searches only in that line (1-N); `from LINE` searches from that line on.
+- `from end` counts the occurrences from the end of the text: `1 and from end` is the last `and`.
+- with `in`, the line and `from end` apply to the container.
+- `at`, `from`, and `from end` can be in any order.
+
+For example, in this text:
+
+```txt
+This is a sample text,
+used to provide some lines
+and not meaningful at all,
+counting four lines and a
+half.
+```
+
+`2 and`, `1 and from end`, and `and at 4` all refer to the `and` of line 4, and `e in sample` to the last letter of `sample`.
+
+When a text is found more than once and you give no ordinal, the first occurrence is used (the last one with `from end`), with a warning: add an ordinal, a line, or a container to make it unambiguous.
+
+Rarely, a reference cannot be expressed by searching text: e.g. when annotating characters which are no longer in the input version. You can then use **coordinates** in square brackets: `[ATxRUN]` with character IDs, like `[65x3]`, or `[@ATxRUN]` with 0-based positions, like `[@0x4]`. The run can be omitted, e.g. `[65]`. The editor writes coordinates by itself when needed.
+
+### Source Lines
+
+```txt
+$ID:TYPE[:RANK][:NOTE]
+```
+
+For example, `$goethe:hand` or `$goethe:hand:1:A note about the source.`:
+
+- quote the ID or the type if they contain `:` or spaces.
+- `RANK` is a number (0 = none); `NOTE` is the rest of the line.
+
+Sources apply to **all the operations below them**, until you change them:
+
+- consecutive source lines form a set of sources;
+- the next source lines after an operation replace the set;
+- a `$` alone clears it.
+
+### Feature and Group Lines
+
+```txt
+- [!][*]NAME[^][=|:=|==VALUE]
+```
+
+- the operator sets the set policy: `=` multiple, `:=` single, `==` single-first. When you pick a name from the completions, the usual operator of that feature is inserted for you.
+- the flags are `!` before the name for negated, `*` before the name for global, and `^` after the name for short-lived. Unlike in the advanced editor, flags are not set automatically: write them yourself.
+- the value is a [text value](#text-values): quote it when it has spaces, like `- *log:="Indent lines."`. A feature without operator and value has an empty value, like `- !color`, which removes the `color` features.
+
+For example, `- *version^:=AS1` is a global, short-lived `version` feature with value `AS1`, replacing any other `version` feature: this marks a staged version.
+
+A group line is `@` followed by the group ID, like `@reorder`. An operation can have only one group.
+
+### A Complete Example
+
+```txt
+# sources for all the operations below
+$goethe:hand:1
+
+replace "sample" with "test"
+  - r_fore-color=red
+  - *log:="Replace \"sample\" with \"test\"."
+  @my-group
+add "." after lines
+  - r_fore-color=blue
+
+# no sources from here on
+$
+delete "," at 3 ^2
+  - r_fore-color=blue
+  - *version^:=AS1
+```
+
+## Messages and Troubleshooting
+
+- **Invalid operations: discard or stay?** You are leaving the simple editor, or saving, while its text has errors. Choose _stay_ to fix them, or _discard_ to go back to the last valid operations (see [how your edits are kept](#how-your-edits-are-kept)).
+- **The operations do not run** when you press ▶ or Alt+Shift+R in the simple editor: its text has errors, so fix them first.
+- **Text not found** (simple editor): the text is not in the operation's input version. Remember that each operation sees the text as changed by the operations above it, and that the search is case-sensitive. Check the input version in the text pane.
+- **Ambiguous reference** (simple editor warning): the text is found more than once. Add an ordinal, a line, or a container.
+- **Unknown input version in operation(s) ...**: an operation's input tag refers to a version which does not exist at that point. Fix or clear the input tag of the listed operations.
+- **The versions simulated in the browser differ from the backend ...**: the simple editor computes the versions in your browser, and after each run they are compared with those computed by the server. When they differ, the references of the simple editor may be wrong: report the problem to the technical staff, with the snapshot.
+- **The editor is too small**: use the maximize button, or drag the bar above the rendition.
