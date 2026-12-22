@@ -345,6 +345,8 @@ Its panels are:
 
 Drag the borders between the panels to resize them.
 
+The keys shown above work after you click the rendition picture or one of its buttons, so they do not interfere with the keys you press in the editors.
+
 ## Keyboard Shortcuts
 
 | keys        | action                                                                       |
