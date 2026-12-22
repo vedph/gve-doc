@@ -12,8 +12,7 @@ nav_order: 3
     - [Versions](#versions)
     - [Features](#features)
     - [Sources, Rank, and Groups](#sources-rank-and-groups)
-  - [The Screen](#the-screen)
-  - [Quick Start](#quick-start)
+  - [Editor UI](#editor-ui)
   - [Simple Editor](#simple-editor)
     - [Text Pane](#text-pane)
     - [Operations Pane](#operations-pane)
@@ -65,16 +64,16 @@ The end of each line is a line feed character, shown as `↓`.
 
 Each operation takes a text (its **input**) and produces another one (its **output**). There are 8 types:
 
-| type        | simple editor     | what it does                                                       |
-| ----------- | ----------------- | ------------------------------------------------------------------ |
-| annotate    | `annotate`        | attaches metadata to a span of text, or to the whole text          |
-| replace     | `replace`         | replaces a span with a new text                                    |
-| delete      | `delete`          | deletes a span                                                     |
-| add-before  | `add ... before`  | adds a new text before a character                                 |
-| add-after   | `add ... after`   | adds a new text after a character                                  |
-| move-before | `move ... before` | moves a span before a character                                    |
-| move-after  | `move ... after`  | moves a span after a character                                     |
-| swap        | `swap`            | swaps two spans                                                    |
+| type        | simple editor     | what it does                                              |
+| ----------- | ----------------- | --------------------------------------------------------- |
+| annotate    | `annotate`        | attaches metadata to a span of text, or to the whole text |
+| replace     | `replace`         | replaces a span with a new text                           |
+| delete      | `delete`          | deletes a span                                            |
+| add-before  | `add ... before`  | adds a new text before a character                        |
+| add-after   | `add ... after`   | adds a new text after a character                         |
+| move-before | `move ... before` | moves a span before a character                           |
+| move-after  | `move ... after`  | moves a span after a character                            |
+| swap        | `swap`            | swaps two spans                                           |
 
 ⚠️ **Annotate is the only type which does not change the text.** Choose the type by this rule, whatever the visual appearance:
 
@@ -85,9 +84,9 @@ Each operation takes a text (its **input**) and produces another one (its **outp
 
 Each version of the text has a **tag**: `v0` is the base text, `v1` the output of the first operation, `v2` that of the second, and so on. Normally, each operation takes as its input the output of the previous one.
 
-Most outputs are just steps towards a meaningful state of the text. The outputs which represent a real [alteration stage](../model/snapshot.md#alteration-stages) are **staged versions**. You mark one by adding to its operation a global `version` feature, with the stage label as its value (e.g. `AS1`). You can jump directly to staged versions in the result and in the rendition.
+Most outputs are just alterations, steps towards a meaningful state of the text. The alterations which represent a real [alteration stage](../model/snapshot.md#alteration-stages) are marked as such by adding to its operation a global `version` feature, with the stage label as its value (e.g. `AS1`). You can jump directly to staged versions in the result and in the rendition.
 
-In rare cases you may want several changes to start from the same text, rather than following each other. You can then set the **input tag** of an operation to an earlier version (branching). The output tag is assigned automatically: set it only in special cases.
+> In rare cases you may want several changes to start from the same text, rather than following each other. You can then set the **input tag** of an operation to an earlier version (branching). The output tag is assigned automatically: set it only in special cases.
 
 ### Features
 
@@ -107,7 +106,7 @@ When an operation runs, its features are injected into its output: into the char
 See [operations](../model/snapshot.md#operations) for more details, and the [conventions](gve-conventions.md) for the features used in GVE projects. Two features are worth knowing from the start:
 
 - `log`: a global feature summarizing in plain words what the operation does. It is shown while playing the rendition.
-- `version`: the global feature marking a staged version (see above).
+- `version`: the global feature marking an alteration stage (see above).
 
 ### Sources, Rank, and Groups
 
@@ -115,7 +114,7 @@ See [operations](../model/snapshot.md#operations) for more details, and the [con
 - **Rank**: how certain the operation is. 0 means not specified; by convention, 1 is sure, 2 probable, 3 dubious, and so on.
 - **Group ID**: a short label you choose to bind logically connected operations. For instance, when numbers written above 3 words mean that they must be reordered, you have 3 annotations (the numbers) and a move (the reordering): you can give all of them the group `reorder`.
 
-## The Screen
+## Editor UI
 
 ![the snapshot editor](img/ed-snapshot-overview.png)
 
@@ -127,11 +126,11 @@ The editor fills a fixed height in the page. At the top are the tabs of the two 
 
 The **rendition** is at the bottom. Drag the bar between the editors and the rendition to resize them (or click it and use the arrow keys); the size is remembered.
 
-A thin bar moving along the top edge means that the operations are running on the server.
+A thin progress bar moving along the top edge means that the operations are running on the server.
 
 Only the save button saves your changes; switching tabs keeps them.
 
-## Quick Start
+**Quick Start**:
 
 1. Open the _simple_ tab. If the snapshot is new, type or paste the base text in the box at the left, and click _set base text_.
 2. In the pane at the right, write one operation per line, e.g. `replace ; at 4 with :`. The text at the left shows the text the operation applies to, highlighting what it refers to.
@@ -140,6 +139,10 @@ Only the save button saves your changes; switching tabs keeps them.
 5. Click **save**.
 
 Switch to the advanced editor when you prefer forms, need to add features or sources to many operations at once, or want to inspect each character of a result.
+
+> In the simple editor, adding features to many operations at once can be easily done by just copy-pasting them. As for sources, they precede the list of operations they apply to, so they can be specified just once.
+
+---
 
 ## Simple Editor
 
@@ -156,7 +159,7 @@ When the caret is on an operation in the operations pane, the text pane shows th
 The status bar below the text has:
 
 - the **version** selector, with buttons for the previous and next version. You can look at any version, but the highlights appear only in the input version of the current operation. Versions are computed in your browser as you type, so they are up to date even before you run the operations.
-- **new base text**: opens a box with the current base text, to change it. ⚠️ Setting a new base text removes all the operations (after asking for confirmation), because they depend on the text. To keep your work:
+- **new base text**: opens a box with the current base text, to change it. ⚠️ _Setting a new base text removes all the operations_ (after asking for confirmation), because they depend on the text. To keep your work:
   1. copy all the operations text (Ctrl+A, then Ctrl+C in the operations pane);
   2. set the new base text;
   3. paste the operations back. As they find their text by searching it, most of them will still work; those which no longer find their text are flagged as errors.
@@ -202,6 +205,8 @@ Errors include both mistakes in writing a line (e.g. a missing keyword) and oper
 - Your text keeps its comments, blank lines, and layout as long as you edit the operations here. If you change the operations in the advanced editor, the text is rewritten from them.
 - Operations keep their identity while you edit them, so their data which cannot be shown in the text are preserved.
 - While the text has errors, it is not stored. If you switch to the advanced tab or click save in this state, you are asked whether to **discard** your changes (going back to the last valid operations, and losing comments) or **stay** to fix them. Running the operations is not possible until you fix the errors.
+
+---
 
 ## Advanced Editor
 
@@ -349,32 +354,32 @@ The keys shown above work after you click the rendition picture or one of its bu
 
 ## Keyboard Shortcuts
 
-| keys        | action                                                                       |
-| ----------- | ---------------------------------------------------------------------------- |
-| Alt+Shift+R | run the operations (in the simple editor, only when its text has no errors)  |
-| Alt+Shift+N | add a new operation (advanced editor)                                        |
-| Alt+Shift+F | add a new feature (features editor)                                          |
-| Alt+Shift+S | add a new source (operation editor)                                          |
-| Ctrl+Space  | show completions (simple editor)                                             |
-| F8          | go to the next problem (simple editor)                                       |
+| keys        | action                                                                      |
+| ----------- | --------------------------------------------------------------------------- |
+| Alt+Shift+R | run the operations (in the simple editor, only when its text has no errors) |
+| Alt+Shift+N | add a new operation (advanced editor)                                       |
+| Alt+Shift+F | add a new feature (features editor)                                         |
+| Alt+Shift+S | add a new source (operation editor)                                         |
+| Ctrl+Space  | show completions (simple editor)                                            |
+| F8          | go to the next problem (simple editor)                                      |
 
 See also the keys of the [text views](#text-views) and of the [rendition](#rendition).
 
 ## DSL Reference
 
-This is the language of the operations pane in the simple editor.
+This is the language of the operations pane in the [simple editor](#simple-editor).
 
 ### Lines
 
 Each line is one of these, according to its first character (ignoring spaces):
 
-| first character  | line                                                         | example                 |
-| ---------------- | ------------------------------------------------------------ | ----------------------- |
-| `#`, or blank    | a comment, ignored                                           | `# line 4`              |
-| `$`              | a [source](#source-lines)                                    | `$goethe:hand`          |
-| `-`              | a [feature](#feature-and-group-lines) of the operation above | `- r_fore-color=orange` |
-| `@`              | the [group](#feature-and-group-lines) of the operation above | `@reorder`              |
-| anything else    | an [operation](#operation-lines)                             | `delete "," at 3`       |
+| first character | line                                                         | example                 |
+| --------------- | ------------------------------------------------------------ | ----------------------- |
+| `#`, or blank   | a comment, ignored                                           | `# line 4`              |
+| `$`             | a [source](#source-lines)                                    | `$goethe:hand`          |
+| `-`             | a [feature](#feature-and-group-lines) of the operation above | `- r_fore-color=orange` |
+| `@`             | the [group](#feature-and-group-lines) of the operation above | `@reorder`              |
+| anything else   | an [operation](#operation-lines)                             | `delete "," at 3`       |
 
 Spaces separate the parts of a line; their number does not matter. By convention, feature and group lines are indented by 2 spaces.
 
