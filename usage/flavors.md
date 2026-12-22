@@ -213,6 +213,10 @@ Thus, at last he got
 his hat back.
 ```
 
+Note that here we are just listing text. Operations anyway also inject annotations on top of it, here to mark the alteration stages (as global annotations referred to the whole text) and some of the text (for the reason of operations involving `RED`).
+
+So, about 20 lines of human-friendly instructions are enough to generate 11 annotated full texts, among which 5 represent alteration stages, i.e. the traditional "versions" to be compared for that poem.
+
 ### Alteration Stages
 
 Focusing on alteration stages, we have 5 of them (plus the base text `v0`):
