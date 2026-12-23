@@ -312,6 +312,8 @@ The **operations** are:
 - r_t-position=nw
 ```
 
+TODO
+
 - ▶️ (2) **replace** `yours` with `ours`. Note that on the visual layer this is accomplished by just crossing `y` out; but in this flavor we are not interested in those details. We just focus on text.
 - ▶️ (3) **replace** `green` with `grey`. Again, on the visual layer this is done by writing `ey` above `green`, but that's an unwanted detail.
 
@@ -477,7 +479,7 @@ annotate :
   - r_h-scale-y=0.5
   - r_h-position=ne
   - r_h-offset-x=1tw
-  - r_h-offset-y=0.25th
+  - r_h-offset-y=0.75th
 annotate "\"" at 1
   - *log:="Add collection marker."
   - r_hints=note-above
@@ -488,3 +490,5 @@ annotate "\"" at 1
   - r_h-rotation=-40
   - *version:=AS5
 ```
+
+![rendition](img/this-hat-rend.png)
