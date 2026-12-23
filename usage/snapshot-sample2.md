@@ -191,7 +191,7 @@ Here is the rendition result with the offsets in place:
    - _hint X scale_ = `6`. As a general rule, 💡 _the hint sign not only is positioned relative to the reference text; it is also sized as its imaginary bounding rectangle_. So, in case of extremely narrow characters like a comma, a vertical line would be sized so thin that it would become invisible. To compensate for this, we add a 600% horizontal scale to the hint (here the line). This way it becomes visible and sized as in the document.
    - _reason_ = `proposal`.
    - _rejected source of_ = `N7 A1`.
-3. **save operation**. If you want to see the rendition, just run and replay it. 💡 To compress the animation times you can remove intervals between each operation by toggling the bolt button in the rendition toolbar. This is handy during editing when you often want to look at the result visually.
+3. **save operation**. If you want to see the rendition, just run and replay it. 💡 To compress the animation times you can click the bolt button in the rendition toolbar: once to skip animations (compressed time), twice to also skip all the intervals and go straight to the version you want (zero time). This is handy during editing when you often want to look at the result visually.
 
 - ▶️ (6) replace `;` with `.` after `Zucht`. Again, this proposal was rejected in N7 and A1.
 

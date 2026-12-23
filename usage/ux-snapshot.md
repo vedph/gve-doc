@@ -121,6 +121,7 @@ See [operations](../model/snapshot.md#operations) for more details, and the [con
 The editor fills a fixed height in the page. At the top are the tabs of the two editors (_simple_ and _advanced_), and a toolbar with:
 
 - **maximize** (↗): fills the whole browser window with the editor; click it again to restore it.
+- **swap panes** (⇄, only in the simple editor): swaps the text and operations panes, putting the operations at the left and the text at the right (or the operations on top, when the editor is narrow); click it again to restore them. Your choice is remembered by the browser.
 - **close**: closes the editor, discarding your unsaved changes.
 - **save**: saves the snapshot. It is disabled while the snapshot is not valid (e.g. it has no base text) or while operations are running. It is not shown when you are not allowed to edit.
 
@@ -148,7 +149,7 @@ Switch to the advanced editor when you prefer forms, need to add features or sou
 
 ![the simple editor](img/ed-snapshot-simple.png)
 
-The simple editor has two panes side by side (one above the other when the editor is narrow): the text pane at the left, and the operations pane at the right. Drag the bar between them to resize them.
+The simple editor has two panes side by side (one above the other when the editor is narrow): the text pane at the left, and the operations pane at the right. Drag the bar between them to resize them. To have the operations at the left, click the **swap panes** button (⇄) in the toolbar.
 
 ### Text Pane
 
@@ -192,6 +193,29 @@ You can use the usual commands of code editors (e.g. Ctrl+Z to undo, Ctrl+F to f
 
 - **hover** with the mouse on any part of a line to get an explanation of it.
 - **next:** in the status bar lists what can follow the caret: click an item to insert it. Items like `N`, `"text"`, or `"value"` just tell you what to type there.
+
+At its right end, the status bar also has:
+
+- **zoom** (🔍): drag the slider to enlarge or reduce the text of the operations (from 50% to 300%); the reset button (↺) brings it back to 100%.
+- **supply logs** (☰+): adds a log to each operation which has none. The log is a `*log` feature whose text is the operation itself, with its texts in single quotes, a capital first letter, and a final dot. It is added as the first line below the operation, or below its group line, if any. E.g.:
+
+  ```txt
+  add "the " before "red"
+    @my-group
+    - r_fore-color=brown
+  ```
+
+  becomes:
+
+  ```txt
+  add "the " before "red"
+    @my-group
+    - *log:="Add 'the' before 'red'."
+    - r_fore-color=brown
+  ```
+
+  Operations which already have a log, or which have errors, are left untouched. Edit the added logs as you like; to remove them all at once, just undo (Ctrl+Z).
+- the **position** of the operation where the caret is, among all the operations: e.g. `2/5` means that you are on the second of 5 operations. When the caret is not on an operation (e.g. on a comment before the first one), you see `-/5`.
 
 Problems are **underlined**: in red for errors, in yellow for warnings. Hover on an underline to read the message. The status bar shows the caret position (line and column) and the count of errors and warnings. Click the counts (or press F8) to go to the next problem.
 
@@ -337,7 +361,10 @@ The rendition shows the text as it changes from one version to the next, with th
 Its toolbar has, from left to right:
 
 - **navigation**: first version (Home), previous staged version, previous version (←), next version (→), next staged version, last version (End). You can also type a digit to jump to a version.
-- **play** the versions as a slideshow; **reverse** its direction; **auto-forward on group**, to play together the operations of the same group; **compressed time**, to skip the animations.
+- **play** the versions as a slideshow; **reverse** its direction; **auto-forward on group**, to play together the operations of the same group; **time mode** (⚡), which cycles at each click among three modes:
+  - _normal_ (button not highlighted): animations and intervals are played.
+  - _compressed_ (highlighted): animations are skipped, so each version appears at once in its final state; the slideshow and auto-forward still pause between versions.
+  - _zero_ (highlighted, with a small `0`): no time at all. Whatever you do (play, next or previous, clicking a version), you get at once to the final rendition you asked for: play goes straight to the last version, and auto-forward straight to the end of the group. This is the quickest way to check the result of the operation you are editing.
 - **zoom in** (+), **zoom out** (-), **fit to view**; **download SVG**, to save the current picture; **reset layout**, to restore the default size of the panels.
 - the **log** of the current operation, and the current version with its position, like `v5 (6/24)`.
 
