@@ -2,7 +2,7 @@
 title: Hints
 layout: default
 parent: Usage
-nav_order: 9
+nav_order: 11
 ---
 
 - [Hints](#hints)

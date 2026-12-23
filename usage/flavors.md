@@ -1,3 +1,10 @@
+---
+title: Setup
+layout: Flavors
+parent: Usage
+nav_order: 8
+---
+
 # Flavors
 
 - [Flavors](#flavors)
@@ -5,6 +12,7 @@
     - [Alterations](#alterations)
     - [Alteration Stages](#alteration-stages)
   - [Hyperdiplomatic Flavor](#hyperdiplomatic-flavor)
+    - [Hyperdiplomatic Flavor Full Code](#hyperdiplomatic-flavor-full-code)
 
 The Hydra system is designed to allow scholars get to the maximum level of granularity, up to a hyperdiplomatic digital representation, as this is the most complex one and once you are able to get to it, you can also stop before. So, this does not imply you have to get to that level. You can use Hydra as fit to your project, from a minimalist approach to a full-fledged hyperdiplomatic representation. Or, you can start with a minimalist level and later progressively enrich it with more information. The flavor you pick is up to you.
 
@@ -381,7 +389,7 @@ Note that by definition an annotate operation does not alter the text. It just a
 
 ✋ **brown ink (Goethe 2)**:
 
-- ▶️ In the text-only flavor we just encoded the text change: move `said` before `he`. On the manuscript, this reordering is represented by adding numbers on top of each word:
+In the text-only flavor we just encoded the text change: move `said` before `he`. On the manuscript, this reordering is represented by adding numbers on top of each word:
 
 - so = 1
 - he = 3
@@ -434,7 +442,7 @@ move " said" after so
   - *log:="Move 'said' after 'so'."
 ```
 
-- ▶️ Here again in the text-only flavor we had a single replace operation (`So` → `Thus`). On the manuscript, this is peculiar: the writer boxed `So` and wrote `Thus` below the whole text, boxing it. So this suggests the intent of replacing `So` with `Thus`. In this flavor, we do exactly the same:
+Here again in the text-only flavor we had a single replace operation (`So` → `Thus`). On the manuscript, this is peculiar: the writer boxed `So` and wrote `Thus` below the whole text, boxing it. So this suggests the intent of replacing `So` with `Thus`. In this flavor, we do exactly the same:
 
 - ▶️ (11) **annotate** `So`:
 
@@ -474,18 +482,134 @@ annotate Thus
   - r_h-scale-y=1.1
 ```
 
-- ▶️ (8) **move** comma from after `last` to after `Thus`.
-- ▶️ (9) **replace** `the` with `his`.
+Here again we need to diverge from the text-only flavor. There we just adopted the minimalist encoding to represent the text change: moving the comma back. Here instead we want to be closer to the manuscript, where:
+
+- the original comma sits still there, though crossed out.
+- a new comma was written after `So`.
+
+Thus:
+
+- ▶️ (14) **delete** `,` at line 3:
+
+```txt
+delete , at 3
+  @move-comma
+  - *log:="Cross ',' out after 'last'."
+  - r_hints=diagonal-stroke-down
+  - r_fore-color=brown
+  - r_h-scale-x="2"
+  - r_h-scale-y=0.7
+  - r_h-offset-y=0.3th
+```
+
+- ▶️ (15) **add** `,` after `Thus`:
+
+```txt
+add , after Thus
+  @move-comma
+  - *log:="Add ',' after 'Thus'."
+  - r_fore-color=brown
+  - r_t-position=e
+  - r_t-displaced-span=54x1
+```
+
+> Here again notice another displacement: the comma in the text is added after `Thus`, but on the manuscript `Thus` is written at the bottom. So we need to refer the comma's position to another text (`So`).
+
+- ▶️ (16) **replace** `the` with `his`. This is unchanged, except for adding rendition features so that a smaller brown `his` appears on top of `the`:
+
+```txt
+replace the with his
+  - *log:="Replace 'the' with 'his'."
+  - r_fore-color=brown
+  - r_t-position=n
+  - r_t-offset-y=0.3th
+  - r_font-size="18"
+  - *version:=AS3
+```
 
 ✋ **pink ink (Riemer 2)**:
 
-- 🔴 the pink attention sign is discarded as it has no effect on text. It's just a sign for the reader.
-- ▶️ (10) **add** `RED` before `hat`.
+- ▶️ (17) Here again the pink attention sign was discarded in text-only flavor. Instead, here we represent it with **annotate** `at` at line 3 with a pink "nota bene" sign:
+
+```txt
+$riemer2:hand
+annotate "at" at 3
+  - *log:="Call attention above 'at'."
+  - r_hints=nota-bene
+  - r_fore-color=pink
+  - r_h-position=n
+  - r_h-scale-x="1"
+  - r_h-scale-y="1"
+  - r_h-offset-y=0.25th
+```
+
+- ▶️ (18) **add** `RED` before `hat`: this is unchanged except for rendition features:
+
+```txt
+add "RED " before hat at 4
+  - *log:="Add 'RED' before 'hat'."
+  - reason=proposal
+  - r_fore-color=pink
+  - r_font-size="16"
+  - r_t-position=n
+  - r_t-offset-y=0.25th
+  - *version:=AS4
+```
 
 ✋ **green ink (Geist)**:
 
-- ▶️ (11) **delete** `RED` before `hat` (the suggestion is discarded).
-- 🔴 the "orb" and the epigram numbers are just metadata hinting at the selection of this text for a collection. They do not change the text, so we ignore them.
+- ▶️ (19) **delete** `RED` before `hat` (the suggestion is discarded). The deletion is visually represented with a green diagonal stroke:
+
+```txt
+$geist:hand
+delete "RED "
+  - *log:="Delete 'RED' before 'hat'."
+  - reason=revert
+  - r_fore-color=darkgreen
+  - r_hints=diagonal-stroke-up
+```
+
+The other signs were discarded in text-only. Here instead we represent them.
+
+- ▶️ (20) **annotate** the last character of the first line with a green orb, a symbol whose purpose is to virtually group various texts in the same collection:
+
+```txt
+annotate :
+  - *log:="Add collection marker."
+  - r_hints=circle-dotted
+  - r_fore-color=darkgreen
+  - r_h-scale-x="2"
+  - r_h-scale-y=0.5
+  - r_h-position=ne
+  - r_h-offset-x=1tw
+  - r_h-offset-y=0.75th
+```
+
+- ▶️ (21) **annotate** the first character with a green number `21` (=the ordinal number of the text in the collection), rotated about 40 degrees counter-clockwise:
+
+```txt
+annotate "\"" at 1
+  - *log:="Add collection marker."
+  - r_hints=note-above
+  - note="21"
+  - r_fore-color=darkgreen
+  - r_h-position=w
+  - r_h-offset-x=-0.5tw
+  - r_h-rotation=-40
+  - *version:=AS5
+```
+
+Now that we have added rendition features for each operation, we can get an interactive, animated visualization which at its last stage looks like this:
+
+![rendition](img/this-hat-rend.png)
+
+Rather than a static facsimile, this is a faithful yet purely geometric and symbolic representation of the manuscript's signs—an animated diagram in which operational cues ("hints") appear sequentially in grouped sets, each culminating in an alteration stage.
+
+Its core contribution lies in what it makes visible: each stage produces a full annotated text (as in the earlier flavor example), while the animation unwinds the reconstructed revisions to expose the exact transformation process behind them. In the fully interactive rendition, readers can further inspect hover-injected metadata, side-by-side diffs, and related views.
+
+Crucially, this micro-genetic model does more than generate text variants; it reconstructs their sequence, imposing legible order on textual chaos so end readers can actually follow how the work evolved.
+
+### Hyperdiplomatic Flavor Full Code
 
 ```txt
 $goethe1:hand
