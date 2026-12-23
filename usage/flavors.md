@@ -389,12 +389,91 @@ Note that by definition an annotate operation does not alter the text. It just a
 
 whence `so he said` → `so said he`. So here we do the same, with multiple operations logically grouped into one:
 
-- ▶️ (7)
-- ▶️ (8)
-- ▶️ (9)
-- ▶️ (10)
+- ▶️ (7) **annotate** `so` with `1` above it:
 
-- ▶️ (7) **replace** `So` with `Thus`.
+```txt
+annotate so
+  @reorder
+  - *log:="Write '1' above 'so'."
+  - r_hints=note-interlinear-above
+  - r_h-position=n
+  - note="1"
+  - r_fore-color=brown
+```
+
+> Here the hint contains a placeholder named `note`, designed to be filled with the value of the feature with the same name. This is why we add a `note` feature with the text to be displayed in the note hint.
+
+- ▶️ (8) **annotate** `said` with `2` above it:
+
+```txt
+annotate said
+  @reorder
+  - *log:="Write '2' above 'said'."
+  - r_hints=note-interlinear-above
+  - r_h-position=n
+  - note="2"
+  - r_fore-color=brown
+```
+
+- ▶️ (9) **annotate** `he` with `3` above it:
+
+```txt
+  @reorder
+  - *log:="Write '3' above 'he'."
+  - r_hints=note-interlinear-above
+  - r_h-position=n
+  - note="3"
+  - r_fore-color=brown
+```
+
+- ▶️ (10) **move** `said` after `so`: finally, we effectively change the text. The previous annotations affected only visuals; this last operation affects only text.
+
+```txt
+move " said" after so
+  @reorder
+  - *log:="Move 'said' after 'so'."
+```
+
+- ▶️ Here again in the text-only flavor we had a single replace operation (`So` → `Thus`). On the manuscript, this is peculiar: the writer boxed `So` and wrote `Thus` below the whole text, boxing it. So this suggests the intent of replacing `So` with `Thus`. In this flavor, we do exactly the same:
+
+- ▶️ (11) **annotate** `So`:
+
+```txt
+annotate So
+  @replace-so
+  - *log:="Box 'So'."
+  - r_hints=box
+  - r_fore-color=brown
+  - r_h-scale-x=1.1
+  - r_h-scale-y=1.1
+```
+
+> Note that no position is specified for the box hint. This is because the default position is `o`=origin, meaning that the box will be drawn with the same size and position of the bounding box of `So`: and that's right what we want. The only adjustment is making the box slightly bigger (110%) so that its edges do not touch the enclosed text.
+
+- (12) **replace** `So` with `Thus`. Here we change the text:
+
+```txt
+replace So with Thus
+  @replace-so
+  - *log:="Replace 'So' with 'Thus'."
+  - r_t-position=s
+  - r_t-displaced-span=72x4
+  - r_fore-color=brown
+```
+
+> The displaced span feature "displaces" the newly added text (`Thus`). This is required because its reference text is the text it replaces (`So`) and by default the hint (here the box) would be placed with reference to it. Here instead we must place it at the bottom; that's why we displace it by setting a different visual reference, 72x4. Here we just used the character ID 72 (=the first character of the last line) for a span of 4 characters (which is the length of `Thus`). The result is that we displace `Thus` at the bottom, while still referring it to `So`.
+
+- ▶️ (13) **annotate** `Thus`: here we box the newly written `Thus`:
+
+```txt
+annotate Thus
+  - *log:="Box 'Thus'."
+  - r_hints=box
+  - r_fore-color=brown
+  - r_h-scale-x=1.1
+  - r_h-scale-y=1.1
+```
+
 - ▶️ (8) **move** comma from after `last` to after `Thus`.
 - ▶️ (9) **replace** `the` with `his`.
 
