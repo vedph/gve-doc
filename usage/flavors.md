@@ -288,11 +288,11 @@ his hat back.
 
 Let us now consider the opposite extreme. We will start from the above operations and enrich them with additional features.
 
-The **base text** is equal, except for the dot-less `i` of `is`:
+The **base text** is equal, except for the dot-less `i` of `is` in the second line:
 
 ```txt
-"This hat ıs not yours;
-yous is green", so he said.
+"This hat is not yours;
+yous ıs green", so he said.
 So at last, he got
 the hat back.
 ```
@@ -301,27 +301,83 @@ The **operations** are:
 
 ✋ **grey pencil (Goethe 1)**:
 
-- ▶️ (1) **add** `red` before `hat`. 🪶 Add a snake-like callout with `red` above it, using the same black color of the base text, with these features (we also add a `log` feature because it's used in the visualization to help users understand what's going on during the animation):
+- ▶️ (1) **add** `red` before `hat`. To represent the visual layer, we add a snake-like callout with `red` above it, using the same black color of the base text, with these features (we also add a `log` feature because it's used in the visualization to help users understand what's going on during the animation), appended right after the operation's line:
 
 ```txt
-- *log:="Add 'red' before hat."
-- r_hints=snake-callout
-- r_fore-color=black
-- r_h-position=w
-- r_h-offset-x=0.5tw
-- r_t-position=nw
+$goethe1:hand
+add "red " before hat at 1
+  - *log:="Add 'red' before hat."
+  - r_hints=half-psi
+  - r_fore-color=black
+  - r_h-position=w
+  - r_h-offset-x=0.3tw
+  - r_t-position=nw
+  - r_t-offset-x=0.5tw
+  - r_font-size="15"
 ```
 
-TODO
+The callout hint (`r_hints=half-psi`) is positioned to the left (`w`=west) ot the reference text (`hat`), slightly offset to the right (`r_h-offset-x=0.3tw` where `tw`=average text character width); the new text (`red`) is above to the left (`nw`), slightly offset to the right too, with a smaller text (`r_font-size`). _You do not need to remember or type all these feature names: just type a few characters_ from their label or ID and pick the desired item from the popup autocomplete list.
 
-- ▶️ (2) **replace** `yours` with `ours`. Note that on the visual layer this is accomplished by just crossing `y` out; but in this flavor we are not interested in those details. We just focus on text.
-- ▶️ (3) **replace** `green` with `grey`. Again, on the visual layer this is done by writing `ey` above `green`, but that's an unwanted detail.
+- ▶️ (2) in the text-only flavor this was a _replace_ (`yours` → `ours`). On the visual layer, this is indicated by just crossing `y` out. Here we want a faithful representation of the atomic operations suggested by signs; thus, we encode a **delete `y`** operation, whence `ours`:
+
+```txt
+delete y at 1
+  - *log:="Delete 'y' of 'yours' → 'ours'."
+  - r_hints=diagonal-stroke-up
+  - r_fore-color=black
+  - r_h-scale-x="2"
+```
+
+Here the hint is a diagonal stroke rising rightwards, like a slash `/`, on top of `y`. By default, a hint is positioned and sized as the bounding rectangle around the operation's reference text (here `y`); so, given that the stroke is just a line, we scale it horizontally to 200% (`r_h-scale-x="2"`) to make it thicker.
+
+> Note that the diplomatic-wise formulation of the operation has the same effect (it generates exactly the same text as in the text-only flavor); yet it adds more information by telling how exactly this is represented on the manuscript. Sure, from an abstract point of view a replacement like `yours` → `ours` has the advantage of being immediately clear in its purpose; while a deletion of `y` means little, unless placed in its context (where `ours` follows). Anyway, from the point of view of the machine, placing this in context is a trivial computation; while we gain the information about how this is exactly represented in the manuscript (to which more rendition features will be added for visuals). Of course, whether this information is relevant or not it's up to our intent. The system is flexible enough to let you pick the desired flavor.
+
+- ▶️ (3) in the text-only flavor this was a _replace_ (`green` with `grey`). On the visual layer this is done by writing `ey` above `green`. So we encode it as a **replace `een` with `ey`** operation:
+
+```txt
+replace een with ey
+  - *log:="Replace 'een' with 'ey' → 'grey'."
+  - r_t-position=n
+  - r_font-size="18"
+  - r_t-offset-x=-0.7tw
+  - r_t-offset-y=0.25th
+  - *version^=AS1
+```
+
+Here the new text `ey` is displayed above `green` (`r_t-position=n`), with a smaller size, slightly offset to the left (as by default the new text is horizontally centered vs. the reference bounding rectangle) and down. Of course, we might well omit such adjustments dropping offsets altogether; but here we want to get a close visual depiction of what is on the manuscript, even if using symbolic geometries.
 
 ✋ **red ink (Riemer 1)**:
 
 - ▶️ (4) **replace** `;` with `:`. Here the visual layer just has a diagonal stroke on `,` and a dot written above.
+
+```txt
+replace ; with :
+  - *log:="Cross ',' out and add '.' above → ':'."
+  - r_hints=diagonal-stroke-down
+  - r_fore-color=red
+  - r_h-offset-y=0.3th
+  - r_h-scale-x=1.5
+  - r_h-scale-y=0.8
+  - r_t-value=.
+  - r_t-position=n
+  - r_t-offset-y=0.25th
+```
+
+The operation here is unchanged from the other flavor. We just add more features to exactly represent what's on the manuscript. There, the `,` of `;` is crossed out and a `.` is written above it, with the clear intent of representing this replacement. We are thus doing the same: the diagonal stroke crosses out the `,` and the textual value we display (`r_t-value`) is not the default `:` (which is the new text replacing the old one), but simply `.` (which is what is written on the manuscript). There, the two points of `:` are written with two different inks, by two distinct hands; and that's exactly what we encode visually, while still retaining the replacement operation at the text level.
+
 - ▶️ (5) **replace** `yous` (a slip) with the correct `yours`. Again, the visual layer just writes the missing `r` above.
-- 🔴 the red hand also adds the missing dot above `i`. This is not relevant as the intended text does not change; so we just ignore that.
+- ▶️ (6) The red hand also adds the missing dot above `i`; this was irrelevant in the text-only flavor. Here instead we are encoding everything, so we add an **annotate ı** operation to add the dot above it:
+
+```txt
+annotate i in is at 2
+  - *log:="Annotate 'i' in 'is' at 2."
+  - r_hints=i-dot
+  - r_fore-color=red
+  - r_t-position=n
+  - *version^=AS2
+```
+
+Note that by definition an annotate operation does not alter the text. It just alters metadata, i.e. features. Here, the i-dot hint represents the circle above (`r_t-position=n`) the dot-less `i`.
 
 ✋ **brown ink (Goethe 2)**:
 
@@ -381,6 +437,12 @@ add r before s in yous
   - r_t-position=nw
   - r_t-offset-y=0.25th
   - r_font-size="18"
+annotate i in is at 2
+  - *log:="Annotate 'i' in 'is' at 2."
+  - r_hints=i-dot
+  - r_fore-color=red
+  - r_t-position=n
+  - *version^=AS2
 
 $goethe2:hand
 annotate so
@@ -475,7 +537,7 @@ annotate :
   - *log:="Add collection marker."
   - r_hints=circle-dotted
   - r_fore-color=darkgreen
-  - r_h-scale-x=2
+  - r_h-scale-x="2"
   - r_h-scale-y=0.5
   - r_h-position=ne
   - r_h-offset-x=1tw
@@ -483,7 +545,7 @@ annotate :
 annotate "\"" at 1
   - *log:="Add collection marker."
   - r_hints=note-above
-  - note=21
+  - note="21"
   - r_fore-color=darkgreen
   - r_h-position=w
   - r_h-offset-x=-0.5tw
