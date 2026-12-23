@@ -14,6 +14,7 @@ nav_order: 8
   - [Hyperdiplomatic Flavor](#hyperdiplomatic-flavor)
     - [Rendition](#rendition)
     - [Hyperdiplomatic Flavor Full Code](#hyperdiplomatic-flavor-full-code)
+  - [Side by Side](#side-by-side)
 
 The Hydra system is designed to allow scholars get to the maximum level of granularity, up to a hyperdiplomatic digital representation, as this is the most complex one and once you are able to get to it, you can also stop before. So, this does not imply you have to get to that level. You can use Hydra as fit to your project, from a minimalist approach to a full-fledged hyperdiplomatic representation. Or, you can start with a minimalist level and later progressively enrich it with more information. The flavor you pick is up to you.
 
@@ -78,7 +79,7 @@ So, we might encode these operations:
 
 ✋ **green ink (Geist)**:
 
-- ▶️ (11) **delete** `RED` before `hat` (the suggestion is discarded).
+- ▶️ (11) **delete** `RED` (the suggestion is discarded).
 - 🔴 the "orb" and the epigram numbers are just metadata hinting at the selection of this text for a collection. They do not change the text, so we ignore them.
 
 Using the **simple snapshot editor**, all what we need to do is pasting the base text and literally type (with the assistance of the editor) these operations :
@@ -374,7 +375,17 @@ replace ; with :
 
 The operation here is unchanged from the other flavor. We just add more features to exactly represent what's on the manuscript. There, the `,` of `;` is crossed out and a `.` is written above it, with the clear intent of representing this replacement. We are thus doing the same: the diagonal stroke crosses out the `,` and the textual value we display (`r_t-value`) is not the default `:` (which is the new text replacing the old one), but simply `.` (which is what is written on the manuscript). There, the two points of `:` are written with two different inks, by two distinct hands; and that's exactly what we encode visually, while still retaining the replacement operation at the text level.
 
-- ▶️ (5) **replace** `yous` (a slip) with the correct `yours`. Again, the visual layer just writes the missing `r` above.
+- ▶️ (5) in text-only flavor, we replaced `yous` (a slip) with the correct `yours`. Again, the visual layer just writes the missing `r` above: **add** `r` before `s` in `yous`:
+
+```txt
+add r before s in yous
+  - *log:="Add 'r' in 'yous' → 'yours'."
+  - r_fore-color=red
+  - r_t-position=nw
+  - r_t-offset-y=0.25th
+  - r_font-size="18"
+```
+
 - ▶️ (6) The red hand also adds the missing dot above `i`; this was irrelevant in the text-only flavor. Here instead we are encoding everything, so we add an **annotate ı** operation to add the dot above it:
 
 ```txt
@@ -459,7 +470,7 @@ annotate So
 
 > Note that no position is specified for the box hint. This is because the default position is `o`=origin, meaning that the box will be drawn with the same size and position of the bounding box of `So`: and that's right what we want. The only adjustment is making the box slightly bigger (110%) so that its edges do not touch the enclosed text.
 
-- (12) **replace** `So` with `Thus`. Here we change the text:
+- ▶️ (12) **replace** `So` with `Thus`. Here we change the text:
 
 ```txt
 replace So with Thus
@@ -559,7 +570,7 @@ add "RED " before hat at 4
 
 ✋ **green ink (Geist)**:
 
-- ▶️ (19) **delete** `RED` before `hat` (the suggestion is discarded). The deletion is visually represented with a green diagonal stroke:
+- ▶️ (19) **delete** `RED` (the suggestion is discarded). The deletion is visually represented with a green diagonal stroke:
 
 ```txt
 $geist:hand
@@ -773,3 +784,36 @@ annotate "\"" at 1
   - r_h-rotation=-40
   - *version:=AS5
 ```
+
+## Side by Side
+
+This table summarizes the operations of the two flavors sampled here:
+
+| text-only                                    | hyperdiplomatic                |
+| -------------------------------------------- | ------------------------------ |
+| GREY                                         | GREY                           |
+| 1 add "red" before "hat"                     | 1 add "red" before "hat"       |
+| 2 replace "yours" with "ours"                | 2 delete "y" ("yours")         |
+| 3 replace "green" with "gray"                | 3 replace "een" with "ey"      |
+| RED                                          | RED                            |
+| 4 replace ";" with ":"                       | 4 replace ";" with ":"         |
+| 5 replace "yous" with "yours"                | 5 add "r" before "s" in "yous" |
+|                                              | 6 annotate "i" (dotless)       |
+| BROWN                                        | BROWN                          |
+| 6 move "said" before "he"                    | 7 annotate "so" with "1"       |
+|                                              | 8 annotate "said" with "2"     |
+|                                              | 9 annotate "he" with "3"       |
+|                                              | 10 move "said" after "so"      |
+| 7 replace "So" with "Thus"                   | 11 annotate "So" (box)         |
+|                                              | 12 replace "So" with "Thus"    |
+|                                              | 13 annotate "Thus" (box)       |
+| 8 move "," from after "last" to after "Thus" | 14 delete "," at 3             |
+|                                              | 15 add "," after "Thus"        |
+| 9 replace "the" with "his"                   | 16 replace "the" with "his"    |
+| PINK                                         | PINK                           |
+|                                              | 17 annotate "at" (nota bene)   |
+| 10 add "RED" before "hat"                    | 18 add "RED" before "hat"      |
+| GREEN                                        | GREEN                          |
+| 11 delete "RED"                              | 19 delete "RED"                |
+|                                              | 20 annotate last at 1 (orb)    |
+|                                              | 21 annotate first at 1 (21)    |
