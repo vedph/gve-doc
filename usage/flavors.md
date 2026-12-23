@@ -817,3 +817,5 @@ This table summarizes the operations of the two flavors sampled here:
 | 11 delete "RED"                              | 19 delete "RED"                |
 |                                              | 20 annotate last at 1 (orb)    |
 |                                              | 21 annotate first at 1 (21)    |
+
+There are 11 vs. 21 operations, but in both cases exactly the same 5 alteration stages, generated in slightly different ways and annotated with injected metadata. Alterations are just steps along a path leading to the next stage: here we are presenting two different paths, both leading through the same waypoints.
