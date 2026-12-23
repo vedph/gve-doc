@@ -500,6 +500,7 @@ add , after Thus
   - *log:="Add ',' after 'Thus'."
   - r_fore-color=brown
   - r_t-position=e
+  - r_t-displaced-span=54x1
   @move-comma
 replace the with his
   - *log:="Replace 'the' with 'his'."
