@@ -1,6 +1,6 @@
 ---
-title: Setup
-layout: Flavors
+title: Flavors
+layout: default
 parent: Usage
 nav_order: 8
 ---
