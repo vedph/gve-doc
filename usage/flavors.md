@@ -12,6 +12,7 @@ nav_order: 8
     - [Alterations](#alterations)
     - [Alteration Stages](#alteration-stages)
   - [Hyperdiplomatic Flavor](#hyperdiplomatic-flavor)
+    - [Rendition](#rendition)
     - [Hyperdiplomatic Flavor Full Code](#hyperdiplomatic-flavor-full-code)
 
 The Hydra system is designed to allow scholars get to the maximum level of granularity, up to a hyperdiplomatic digital representation, as this is the most complex one and once you are able to get to it, you can also stop before. So, this does not imply you have to get to that level. You can use Hydra as fit to your project, from a minimalist approach to a full-fledged hyperdiplomatic representation. Or, you can start with a minimalist level and later progressively enrich it with more information. The flavor you pick is up to you.
@@ -599,17 +600,21 @@ annotate "\"" at 1
   - *version:=AS5
 ```
 
+### Rendition
+
 Now that we have added rendition features for each operation, we can get an interactive, animated visualization which at its last stage looks like this:
 
 ![rendition](img/this-hat-rend.png)
 
-Rather than a static facsimile, this is a faithful yet purely geometric and symbolic representation of the manuscript's signs—an animated diagram in which operational cues ("hints") appear sequentially in grouped sets, each culminating in an alteration stage.
+Rather than a static facsimile, this is a faithful yet purely geometric and symbolic representation of the manuscript's signs: an animated diagram in which operational cues ("hints") appear sequentially in grouped sets, each culminating in an alteration stage.
 
 Its core contribution lies in what it makes visible: each stage produces a full annotated text (as in the earlier flavor example), while the animation unwinds the reconstructed revisions to expose the exact transformation process behind them. In the fully interactive rendition, readers can further inspect hover-injected metadata, side-by-side diffs, and related views.
 
-Crucially, this micro-genetic model does more than generate text variants; it reconstructs their sequence, imposing legible order on textual chaos so end readers can actually follow how the work evolved.
+Crucially, this micro-genetic model does more than generate text variants; it reconstructs their sequence, imposing legible order on textual chaos, so end readers can actually follow how the work evolved.
 
 ### Hyperdiplomatic Flavor Full Code
+
+Here is the full text representing operations for the hyperdiplomatic flavor. You can copy-paste this into the operations panel in the simple editor, provided that first you have copied the base text in the panel next to it.
 
 ```txt
 $goethe1:hand
@@ -768,5 +773,3 @@ annotate "\"" at 1
   - r_h-rotation=-40
   - *version:=AS5
 ```
-
-![rendition](img/this-hat-rend.png)
