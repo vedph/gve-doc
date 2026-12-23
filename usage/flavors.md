@@ -1,5 +1,11 @@
 # Flavors
 
+- [Flavors](#flavors)
+  - [Text-Only Flavor](#text-only-flavor)
+    - [Alterations](#alterations)
+    - [Alteration Stages](#alteration-stages)
+  - [Hyperdiplomatic Flavor](#hyperdiplomatic-flavor)
+
 The Hydra system is designed to allow scholars get to the maximum level of granularity, up to a hyperdiplomatic digital representation, as this is the most complex one and once you are able to get to it, you can also stop before. So, this does not imply you have to get to that level. You can use Hydra as fit to your project, from a minimalist approach to a full-fledged hyperdiplomatic representation. Or, you can start with a minimalist level and later progressively enrich it with more information. The flavor you pick is up to you.
 
 Consider this **mock base text**:
@@ -89,13 +95,13 @@ replace the with his
 
 $riemer2:hand
 add "RED " before hat at 4
-  - *version:=AS4
   - reason=proposal
+  - *version:=AS4
 
 $geist:hand
 delete "RED "
-  - *version:=AS5
   - reason=revert
+  - *version:=AS5
 ```
 
 > Of course you can just paste the whole operations text at once. Typing it one line at a time anyway is helpful if you want to experiment with the UX.
@@ -274,4 +280,211 @@ his RED hat back.
 yours is grey", so said he.
 Thus, at last he got
 his hat back.
+```
+
+---
+
+## Hyperdiplomatic Flavor
+
+Let us now consider the opposite extreme. We will start from the above operations and enrich them with additional features.
+
+The **base text** is equal, except for the dot-less `i` of `is`:
+
+```txt
+"This hat ıs not yours;
+yous is green", so he said.
+So at last, he got
+the hat back.
+```
+
+The **operations** are:
+
+✋ **grey pencil (Goethe 1)**:
+
+- ▶️ (1) **add** `red` before `hat`. 🪶 Add a snake-like callout with `red` above it, using the same black color of the base text, with these features (we also add a `log` feature because it's used in the visualization to help users understand what's going on during the animation):
+
+```txt
+- *log:="Add 'red' before hat."
+- r_hints=snake-callout
+- r_fore-color=black
+- r_h-position=w
+- r_h-offset-x=0.5tw
+- r_t-position=nw
+```
+
+- ▶️ (2) **replace** `yours` with `ours`. Note that on the visual layer this is accomplished by just crossing `y` out; but in this flavor we are not interested in those details. We just focus on text.
+- ▶️ (3) **replace** `green` with `grey`. Again, on the visual layer this is done by writing `ey` above `green`, but that's an unwanted detail.
+
+✋ **red ink (Riemer 1)**:
+
+- ▶️ (4) **replace** `;` with `:`. Here the visual layer just has a diagonal stroke on `,` and a dot written above.
+- ▶️ (5) **replace** `yous` (a slip) with the correct `yours`. Again, the visual layer just writes the missing `r` above.
+- 🔴 the red hand also adds the missing dot above `i`. This is not relevant as the intended text does not change; so we just ignore that.
+
+✋ **brown ink (Goethe 2)**:
+
+- ▶️ (6) **move** `said` before `he`.
+- ▶️ (7) **replace** `So` with `Thus`.
+- ▶️ (8) **move** comma from after `last` to after `Thus`.
+- ▶️ (9) **replace** `the` with `his`.
+
+✋ **pink ink (Riemer 2)**:
+
+- 🔴 the pink attention sign is discarded as it has no effect on text. It's just a sign for the reader.
+- ▶️ (10) **add** `RED` before `hat`.
+
+✋ **green ink (Geist)**:
+
+- ▶️ (11) **delete** `RED` before `hat` (the suggestion is discarded).
+- 🔴 the "orb" and the epigram numbers are just metadata hinting at the selection of this text for a collection. They do not change the text, so we ignore them.
+
+```txt
+$goethe1:hand
+add "red " before hat at 1
+  - *log:="Add 'red' before hat."
+  - r_hints=half-psi
+  - r_fore-color=black
+  - r_h-position=w
+  - r_h-offset-x=0.3tw
+  - r_t-position=nw
+  - r_t-offset-x=0.5tw
+  - r_font-size="15"
+delete y at 1
+  - *log:="Delete 'y' of 'yours' → 'ours'."
+  - r_hints=diagonal-stroke-up
+  - r_fore-color=black
+  - r_h-scale-x="2"
+replace een with ey
+  - *log:="Replace 'een' with 'ey' → 'grey'."
+  - r_t-position=n
+  - r_font-size="18"
+  - r_t-offset-x=-0.7tw
+  - r_t-offset-y=0.25th
+  - *version^=AS1
+
+$riemer1:hand
+replace ; with :
+  - *log:="Cross ',' out and add '.' above → ':'."
+  - r_hints=diagonal-stroke-down
+  - r_fore-color=red
+  - r_h-offset-y=0.3th
+  - r_h-scale-x=1.5
+  - r_h-scale-y=0.8
+  - r_t-value=.
+  - r_t-position=n
+  - r_t-offset-y=0.25th
+add r before s in yous
+  - *log:="Add 'r' in 'yous' → 'yours'."
+  - r_fore-color=red
+  - r_t-position=nw
+  - r_t-offset-y=0.25th
+  - r_font-size="18"
+
+$goethe2:hand
+annotate so
+  - *log:="Write '1' above 'so'."
+  - r_hints=note-interlinear-above
+  - r_h-position=n
+  - note="1"
+  - r_fore-color=brown
+  @reorder
+annotate said
+  - *log:="Write '2' above 'said'."
+  - r_hints=note-interlinear-above
+  - r_h-position=n
+  - note="2"
+  - r_fore-color=brown
+  @reorder
+annotate he at 2
+  - *log:="Write '3' above 'he'."
+  - r_hints=note-interlinear-above
+  - r_h-position=n
+  - note="3"
+  - r_fore-color=brown
+  @reorder
+move " said" after so
+  - *log:="Move 'said' after 'so'."
+  @reorder
+annotate So
+  - *log:="Box 'So'."
+  - r_hints=box
+  - r_fore-color=brown
+  - r_h-scale-x=1.1
+  - r_h-scale-y=1.1
+  @replace-so
+replace So with Thus
+  - *log:="Replace 'So' with 'Thus'."
+  - r_t-position=s
+  - r_t-displaced-span=72x4
+  - r_fore-color=brown
+  @replace-so
+annotate Thus
+  - *log:="Box 'Thus'."
+  - r_hints=box
+  - r_fore-color=brown
+  - r_h-scale-x=1.1
+  - r_h-scale-y=1.1
+delete , at 3
+  - *log:="Cross ',' out after 'last'."
+  - r_hints=diagonal-stroke-down
+  - r_fore-color=brown
+  - r_h-scale-x="2"
+  - r_h-scale-y=0.7
+  - r_h-offset-y=0.3th
+  @move-comma
+add , after Thus
+  - *log:="Add ',' after 'Thus'."
+  - r_fore-color=brown
+  - r_t-position=e
+  @move-comma
+replace the with his
+  - *log:="Replace 'the' with 'his'."
+  - r_fore-color=brown
+  - r_t-position=n
+  - r_t-offset-y=0.3th
+  - r_font-size="18"
+  - *version:=AS3
+
+$riemer2:hand
+annotate "at" at 3
+  - *log:="Call attention above 'at'."
+  - r_hints=nota-bene
+  - r_fore-color=pink
+  - r_h-position=n
+  - r_h-scale-x="1"
+  - r_h-scale-y="1"
+  - r_h-offset-y=0.25th
+add "RED " before hat at 4
+  - *log:="Add 'RED' before 'hat'."
+  - reason=proposal
+  - r_fore-color=pink
+  - r_font-size="16"
+  - r_t-position=n
+  - r_t-offset-y=0.25th
+  - *version:=AS4
+
+$geist:hand
+delete "RED "
+  - *log:="Delete 'RED' before 'hat'."
+  - reason=revert
+  - r_fore-color=darkgreen
+  - r_hints=diagonal-stroke-up
+annotate :
+  - *log:="Add collection marker."
+  - r_hints=circle-dotted
+  - r_fore-color=darkgreen
+  - r_h-scale-x=2
+  - r_h-scale-y=0.5
+  - r_h-position=ne
+  - r_h-offset-x=1tw
+  - r_h-offset-y=0.25th
+annotate "\"" at 1
+  - *log:="Add collection marker."
+  - r_hints=note-above
+  - note=21
+  - r_fore-color=darkgreen
+  - r_h-position=w
+  - r_h-offset-x=-0.5tw
+  - r_h-rotation=-40
+  - *version:=AS5
 ```
