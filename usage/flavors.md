@@ -330,7 +330,7 @@ delete y at 1
 
 Here the hint is a diagonal stroke rising rightwards, like a slash `/`, on top of `y`. By default, a hint is positioned and sized as the bounding rectangle around the operation's reference text (here `y`); so, given that the stroke is just a line, we scale it horizontally to 200% (`r_h-scale-x="2"`) to make it thicker.
 
-> Note that the diplomatic-wise formulation of the operation has the same effect (it generates exactly the same text as in the text-only flavor); yet it adds more information by telling how exactly this is represented on the manuscript. Sure, from an abstract point of view a replacement like `yours` → `ours` has the advantage of being immediately clear in its purpose; while a deletion of `y` means little, unless placed in its context (where `ours` follows). Anyway, from the point of view of the machine, placing this in context is a trivial computation; while we gain the information about how this is exactly represented in the manuscript (to which more rendition features will be added for visuals). Of course, whether this information is relevant or not it's up to our intent. The system is flexible enough to let you pick the desired flavor.
+> Note that the diplomatic-wise formulation of the operation has the same effect (it generates exactly the same text as in the text-only flavor); yet it adds more information by telling how exactly this is represented on the manuscript. Sure, from an abstract point of view a replacement like `yours` → `ours` has the advantage of being immediately clear in its purpose; while a deletion of `y` means little, unless placed in its context (where `ours` follows). Anyway, from the point of view of the machine, placing this in context is a trivial computation; while we gain the information about how this is exactly represented in the manuscript (to which more rendition features will be added for visuals). Of course, whether this information is relevant or not it's up to our intent. The system is flexible enough to let you pick the desired flavor. In VE, the choice was for a hyperdiplomatic representation because manuscripts are often dense of annotations very hard to interpret; so, the closer to what we see on them, the better.
 
 - ▶️ (3) in the text-only flavor this was a _replace_ (`green` with `grey`). On the visual layer this is done by writing `ey` above `green`. So we encode it as a **replace `een` with `ey`** operation:
 
@@ -381,7 +381,19 @@ Note that by definition an annotate operation does not alter the text. It just a
 
 ✋ **brown ink (Goethe 2)**:
 
-- ▶️ (6) **move** `said` before `he`.
+- ▶️ In the text-only flavor we just encoded the text change: move `said` before `he`. On the manuscript, this reordering is represented by adding numbers on top of each word:
+
+- so = 1
+- he = 3
+- said = 2
+
+whence `so he said` → `so said he`. So here we do the same, with multiple operations logically grouped into one:
+
+- ▶️ (7)
+- ▶️ (8)
+- ▶️ (9)
+- ▶️ (10)
+
 - ▶️ (7) **replace** `So` with `Thus`.
 - ▶️ (8) **move** comma from after `last` to after `Thus`.
 - ▶️ (9) **replace** `the` with `his`.
@@ -446,42 +458,42 @@ annotate i in is at 2
 
 $goethe2:hand
 annotate so
+  @reorder
   - *log:="Write '1' above 'so'."
   - r_hints=note-interlinear-above
   - r_h-position=n
   - note="1"
   - r_fore-color=brown
-  @reorder
 annotate said
+  @reorder
   - *log:="Write '2' above 'said'."
   - r_hints=note-interlinear-above
   - r_h-position=n
   - note="2"
   - r_fore-color=brown
-  @reorder
 annotate he at 2
+  @reorder
   - *log:="Write '3' above 'he'."
   - r_hints=note-interlinear-above
   - r_h-position=n
   - note="3"
   - r_fore-color=brown
-  @reorder
 move " said" after so
-  - *log:="Move 'said' after 'so'."
   @reorder
+  - *log:="Move 'said' after 'so'."
 annotate So
+  @replace-so
   - *log:="Box 'So'."
   - r_hints=box
   - r_fore-color=brown
   - r_h-scale-x=1.1
   - r_h-scale-y=1.1
-  @replace-so
 replace So with Thus
+  @replace-so
   - *log:="Replace 'So' with 'Thus'."
   - r_t-position=s
   - r_t-displaced-span=72x4
   - r_fore-color=brown
-  @replace-so
 annotate Thus
   - *log:="Box 'Thus'."
   - r_hints=box
@@ -489,19 +501,19 @@ annotate Thus
   - r_h-scale-x=1.1
   - r_h-scale-y=1.1
 delete , at 3
+  @move-comma
   - *log:="Cross ',' out after 'last'."
   - r_hints=diagonal-stroke-down
   - r_fore-color=brown
   - r_h-scale-x="2"
   - r_h-scale-y=0.7
   - r_h-offset-y=0.3th
-  @move-comma
 add , after Thus
+  @move-comma
   - *log:="Add ',' after 'Thus'."
   - r_fore-color=brown
   - r_t-position=e
   - r_t-displaced-span=54x1
-  @move-comma
 replace the with his
   - *log:="Replace 'the' with 'his'."
   - r_fore-color=brown
