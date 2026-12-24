@@ -8,13 +8,15 @@ nav_order: 5
 # Snapshot Sample 1 - Advanced Editor
 
 - [Snapshot Sample 1 - Advanced Editor](#snapshot-sample-1---advanced-editor)
-  - [Base Text](#base-text)
-  - [Black Hand](#black-hand)
-  - [Blue Hand](#blue-hand)
+  - [Advanced Editor](#advanced-editor)
+    - [Base Text](#base-text)
+    - [Black Hand](#black-hand)
+    - [Blue Hand](#blue-hand)
   - [Green Hand](#green-hand)
-  - [Hands](#hands)
-  - [Rendition](#rendition)
-  - [DSL](#dsl)
+    - [Hands](#hands)
+    - [Rendition](#rendition)
+    - [DSL](#dsl)
+  - [Simple Editor](#simple-editor)
 
 ![illustration](img/thermopylae-ill.png)
 
@@ -104,14 +106,16 @@ The snapshot part editor has two editing modes: simple and advanced. You can tog
 
 ---
 
-## Base Text
+## Advanced Editor
+
+### Base Text
 
 1. in the text tab, expand `base text` and click the `base text` button to enter the new text. In the popup window, paste the above text and click `Set`.
 2. it's a good idea to save the snapshot part by clicking the bottom `save` button.
 
 ![base text](img/ex1-01.png)
 
-## Black Hand
+### Black Hand
 
 First we need to encode the indentation of the base text, just like any other aspect of the visual layer, i.e. via features.
 
@@ -280,7 +284,7 @@ We then reorder `Never you shall` into `You shall never` by adding numbers on to
 
 If you look at the rendition while it plays, you can note that the visual result of the operations affecting text is no different from that after the operations which add number. That's because the last 3 operations in this group are changing the text in the way indicated by visuals, while keeping visuals themselves unchanged.
 
-## Blue Hand
+### Blue Hand
 
 ▶️ (19) add the missing dot above `i` in `did`. As we effectively typed a dotless `i` in the original text, this is a **replace** operation at 47 (run 1, value `i`) with these features:
 
@@ -382,7 +386,7 @@ Renumber epigram `2` to `3`. `3` was written to the right of the original number
 
 ![rendition](img/ex1-20.png)
 
-## Hands
+### Hands
 
 Finally, let us add the hands for each group of operations, as follows (here we use Goethe and Riemer as hand identifiers because these are from the taxonomies of the VE edition and our sample editor is configured with them):
 
@@ -404,13 +408,13 @@ So here we need to assign operations to hands. To do this:
 
 5. **repeat the same procedure** for the other hands for operations 19-22 (Riemer 1) and 23-28 (Goethe 2).
 
-## Rendition
+### Rendition
 
 The screenshot below shows the final rendition in its symbolic, computable and interactive form. Compare it with our manuscript facsimile: it appears as a stylized version of it, where each sign is specifically added and annotated according to our reconstruction.
 
 ![mock facsimile](img/thermopylae-facs.png)
 
-## DSL
+### DSL
 
 If we now want to get a compact, text-based representation of the operations encoded until now, we can click the `Copy operations as DSL` button in the top toolbar of the operations tab. This will copy in the clipboard the following text:
 
@@ -448,3 +452,194 @@ If we now want to get a compact, text-based representation of the operations enc
 In this code each line represents a single operation, starting with its coordinates followed by features within square brackets. This short text represents all the information encoded in this example, from the first to the last alteration, for both textual and visual layers, in a very compact and machine-readable way. Together with the base text, this is all you need to represent the snapshot model.
 
 If you were lost in following up this sample and using the editor, just restart from scratch: paste the base text, then batch add operations pasting the above code, and everything will be complete at once.
+
+---
+
+## Simple Editor
+
+Let us now consider how to enter the same data using the simple editor. When you open the simple editor in a new snapshot, you see:
+
+- an empty text panel.
+- an empty operations panel.
+
+The rendition panel will appear below them as you enter some data.
+
+(1) The first step is entering the **base text**. Click into the base text panel and paste this text, then click the `Set` button:
+
+  ```txt
+  There was an old Man of Termopylae;
+  He never dıd anything properly;
+  But, they said "If you choose,
+  To boil fish and figs in our shoe,
+  Never you shall remain in Thermopylae".
+  ```
+
+Once you set the base text, you will see it decomposed in its characters, each with its numeric ID, just like in the advanced editor.
+
+(2) Type this text in the **operations** panel:
+
+```txt
+$goethe1:hand
+annotate 1 T
+  - r_char-offsets="69:x=50 100:x=50"
+replace 1 o with O
+  - immediate="1"
+  - *log:="uppercase 'old'"
+add h after 2 T
+  - *log:="add 'h' after 'T' in 'Termopylae'"
+  - r_t-position=ne
+  - r_font-size="18"
+replace ; at 1 with ,
+  - r_hints=diagonal-stroke-down
+  - *log:="cross out dot of ';' after Termopylae"
+  - r_h-offset-y=-0.25th
+  - r_t-value
+  - r_fore-color=black
+delete 2 ,
+  - *log:="delete comma after 'But'"
+  - r_hints=diagonal-stroke-up
+  - r_fore-color=black
+  - r_h-offset-y=0.25th
+  @move-comma
+add , after said
+  - *log:="add comma after 'said'"
+  - r_t-position=e
+  @move-comma
+delete "fish and "
+  - *log:="delete 'fish and_'"
+  - r_hints=scribble-wavy
+  - r_fore-color=black
+  - r_h-scale-x=0.8
+replace fi with eg
+  - *log:="replace 'fi' of 'figs' with 'eg'"
+  - r_t-position=n
+  - r_font-size="18"
+  - r_hints=diagonal-stroke-up
+  - r_fore-color=black
+annotate our
+  - *log:="box 'our'"
+  - r_hints=box
+  - r_fore-color=black
+  @our-2-your
+replace our with your
+  - *log:="replace 'our' with 'your'"
+  - r_t-position=e
+  - r_t-offset-x=1tw
+  - r_t-displaced-span=129x5
+  @our-2-your
+annotate your
+  - *log:="box 'your'"
+  - r_hints=box
+  - r_fore-color=black
+  @our-2-your
+add s after shoe
+  - *log:="add 's' after 'shoe'"
+  - r_t-position=ne
+  - r_font-size="18"
+  - r_t-offset-y=0.25th
+annotate you at 5
+  - *log:="add '1' on 'you'"
+  - note="1"
+  - r_hints=note-interlinear-above
+  @reorder
+annotate shall
+  - *log:="add '2' on 'shall'"
+  - note="2"
+  - r_hints=note-interlinear-above
+  @reorder
+annotate Never
+  - *log:="add '3' on 'never'"
+  - r_hints=note-interlinear-above
+  - note="3"
+  @reorder
+move "Never " after " " in "shall "
+  - *log:="move 'Never_' after 'shall_'"
+  @reorder
+replace y in you at 5 with Y
+  - *log:="uppercase 'y' of 'you'"
+  - r_t-value
+  @reorder
+replace N with n
+  - *log:="lowercase 'N' of 'Never'"
+  - r_t-value
+  - *version^:=AS1
+  @reorder
+
+$riemer1:hand
+replace ı with i
+  - *log:="add dot to 'i' of 'did'"
+  - r_hints=i-dot
+  - r_fore-color=blue
+  - r_t-value
+replace If with Should
+  - *log:="replace 'If' with 'Should'"
+  - r_fore-color=blue
+  - r_t-position=n
+  - r_font-size="18"
+  - r_t-offset-x=1tw
+annotate 1 T
+  - *log:="add circled dot to epigram"
+  - r_hints=circle-dotted
+  - r_fore-color=blue
+  - r_h-position=nw
+  - r_h-scale-y=0.75
+annotate ld at 1
+  - *log:="add epigram number '2'"
+  - r_fore-color=blue
+  - r_hints=note-above
+  - r_h-offset-y=-0.75th
+  - note="2"
+  - *version^:=AS2
+
+$goethe2:hand
+replace Should with If
+  - *log:="restore 'If' from 'Should'"
+  - r_hints=horizontal-stroke
+  - r_fore-color=darkgreen
+  - reason=revert
+  - r_t-value
+  @restore
+annotate [85x2]
+  - *log:="underline restored 'If'"
+  - r_hints=line-bottom-dotted
+  - r_fore-color=darkgreen
+  @restore
+annotate ai at 5
+  - *log:="add macron on 'ai' of 'remain'"
+  - r_fore-color=darkgreen
+  - r_hints=line-top
+  - reason=metrical
+annotate n in remain
+  - *log:="add vertical line after 'remain'"
+  - r_hints=line-right
+  - reason=metrical
+  - r_h-scale-x="2"
+  - r_fore-color=darkgreen
+annotate ld
+  - *log:="cross out number 2"
+  - r_fore-color=darkgreen
+  - r_hints=diagonal-stroke-up
+  - r_h-offset-y=-0.75th
+  - r_h-position=n
+  @renumber
+annotate M
+  - *log:="add epigram number '3'"
+  - r_hints=note-above
+  - r_fore-color=darkgreen
+  - note="3"
+  - r_h-position=n
+  - r_h-offset-y=-0.75th
+  @renumber
+```
+
+That's all what you need. Note that, according to the [DSL](ux-snapshot.md#dsl-reference) used in this panel:
+
+- each `$` line starts a new set of operations belonging to the specified hand.
+- the operation coordinates are not given directly; we rather refer to the input text of the operation. Coordinates will be computed.
+- each operation is in its own line and is followed by the list of its features, one per line starting with `-`.
+
+The text panel automatically updates to show the text alteration representing the input to the operation at cursor position. This means that whenever you type an operation, what you are seeing is the text computed up to that point, not just the static base text. So, it's easy to refer to the text you see by just quoting it. An operation like `add "," after "said"` is expressed just like a human operator would describe that operation: it is up to the editor to find the referenced text (`said`) and compute its coordinates. That's much easier and quicker than looking at character identifiers.
+
+Also, you just have to type a character to get autocompletion at every part of the text. Hints shapes are even displayed while picked.
+
+Like for the advanced editor, the rendition at the bottom can be updated by just running the operations. This way, you start with a blank panel and progressively add operations by typing a few characters for each. You then see the result of the operation as soon as you move to the next one, both in the text panel and (if you run operations) in the rendition. This is immediate and allows for a much more streamlined and effective user experience.
