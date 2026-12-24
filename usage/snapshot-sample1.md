@@ -1,5 +1,5 @@
 ---
-title: Snapshot Sample 1 (adv)
+title: Snapshot Sample 1
 layout: default
 parent: Usage
 nav_order: 5
