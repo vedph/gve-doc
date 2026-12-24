@@ -2,7 +2,7 @@
 title: Setup
 layout: default
 parent: Usage
-nav_order: 10
+nav_order: 11
 ---
 
 # Setup

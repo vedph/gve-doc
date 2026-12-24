@@ -1,22 +1,20 @@
 ---
-title: Snapshot Sample 1
+title: Snapshot Sample 1 (adv)
 layout: default
 parent: Usage
 nav_order: 5
 ---
 
-# Snapshot Sample 1
+# Snapshot Sample 1 - Advanced Editor
 
-- [Snapshot Sample 1](#snapshot-sample-1)
-  - [Description](#description)
+- [Snapshot Sample 1 - Advanced Editor](#snapshot-sample-1---advanced-editor)
   - [Base Text](#base-text)
-  - [Operations](#operations)
-    - [Black Hand](#black-hand)
-    - [Blue Hand](#blue-hand)
-    - [Green Hand](#green-hand)
-    - [Hands](#hands)
-    - [Rendition](#rendition)
-    - [DSL](#dsl)
+  - [Black Hand](#black-hand)
+  - [Blue Hand](#blue-hand)
+  - [Green Hand](#green-hand)
+  - [Hands](#hands)
+  - [Rendition](#rendition)
+  - [DSL](#dsl)
 
 ![illustration](img/thermopylae-ill.png)
 
@@ -34,11 +32,17 @@ In this example, we use this mock manuscript text:
 
 ![manuscript](img/thermopylae-facs.png)
 
----
+The first step is defining the base text, representing the starting point for all the transformations:
 
-## Description
+```txt
+There was an old Man of Termopylae;
+He never dıd anything properly;
+But, they said "If you choose,
+To boil fish and figs in our shoe,
+Never you shall remain in Thermopylae".
+```
 
-Let us pretend this is an autograph manuscript shwowing 3 hands with 3 different colors, in this order:
+Let us pretend this is an autograph manuscript, shwowing 3 hands with 3 different colors, in this order:
 
 1. black, which is the base text, following the printed lines in the notebook page.
 2. blue.
@@ -90,37 +94,24 @@ Adopting the convention to describe the various operations on this text from top
 
 ▶️ (19) renumber epigram `2` to `3`. `3` was written to the right of the original number which was crossed out.
 
----
-
-## Base Text
-
-Let us start encoding this snapshot. The first step is defining the base text, representing the starting point for all the transformations:
-
-```txt
-There was an old Man of Termopylae;
-He never dıd anything properly;
-But, they said "If you choose,
-To boil fish and figs in our shoe,
-Never you shall remain in Thermopylae".
-```
-
 👉 Hands-on:
 
 1. create a new item with title `Thermopylae` and the description you like. Ensure its facet is `snapshot`, and save it.
 2. edit the newly created item, and add a new snapshot part to it.
 3. edit the newly added snapshot part.
-4. in the text tab, expand `base text` and click the `base text` button to enter the new text. In the popup window, paste the above text and click `Set`.
-5. it's a good idea to save the snapshot part by clicking the bottom `save` button.
 
-![base text](img/ex1-01.png)
+The snapshot part editor has two editing modes: simple and advanced. You can toggle between them at any moment. As the simple editor was introduced later, to make it much easier and quicker to work with snapshots, here we start with the advanced editor.
 
 ---
 
-## Operations
+## Base Text
 
-Let us now define the operations following our description.
+1. in the text tab, expand `base text` and click the `base text` button to enter the new text. In the popup window, paste the above text and click `Set`.
+2. it's a good idea to save the snapshot part by clicking the bottom `save` button.
 
-### Black Hand
+![base text](img/ex1-01.png)
+
+## Black Hand
 
 First we need to encode the indentation of the base text, just like any other aspect of the visual layer, i.e. via features.
 
@@ -289,7 +280,7 @@ We then reorder `Never you shall` into `You shall never` by adding numbers on to
 
 If you look at the rendition while it plays, you can note that the visual result of the operations affecting text is no different from that after the operations which add number. That's because the last 3 operations in this group are changing the text in the way indicated by visuals, while keeping visuals themselves unchanged.
 
-### Blue Hand
+## Blue Hand
 
 ▶️ (19) add the missing dot above `i` in `did`. As we effectively typed a dotless `i` in the original text, this is a **replace** operation at 47 (run 1, value `i`) with these features:
 
@@ -329,7 +320,7 @@ At this stage, we realize that the indentation is too wide: in our manuscript `S
 
 ![rendition](img/ex1-16.png)
 
-### Green Hand
+## Green Hand
 
 Cross out `Should` and add a dotted underline to `If`, i.e. restore it. This implies two operations, grouped under `restore`:
 
@@ -391,7 +382,7 @@ Renumber epigram `2` to `3`. `3` was written to the right of the original number
 
 ![rendition](img/ex1-20.png)
 
-### Hands
+## Hands
 
 Finally, let us add the hands for each group of operations, as follows (here we use Goethe and Riemer as hand identifiers because these are from the taxonomies of the VE edition and our sample editor is configured with them):
 
@@ -413,13 +404,13 @@ So here we need to assign operations to hands. To do this:
 
 5. **repeat the same procedure** for the other hands for operations 19-22 (Riemer 1) and 23-28 (Goethe 2).
 
-### Rendition
+## Rendition
 
 The screenshot below shows the final rendition in its symbolic, computable and interactive form. Compare it with our manuscript facsimile: it appears as a stylized version of it, where each sign is specifically added and annotated according to our reconstruction.
 
 ![mock facsimile](img/thermopylae-facs.png)
 
-### DSL
+## DSL
 
 If we now want to get a compact, text-based representation of the operations encoded until now, we can click the `Copy operations as DSL` button in the top toolbar of the operations tab. This will copy in the clipboard the following text:
 

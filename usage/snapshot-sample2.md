@@ -2,7 +2,7 @@
 title: Snapshot Sample 2
 layout: default
 parent: Usage
-nav_order: 6
+nav_order: 7
 ---
 
 # Snapshot Sample 2
