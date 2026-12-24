@@ -643,3 +643,5 @@ The text panel automatically updates to show the text alteration representing th
 Also, you just have to type a character to get autocompletion at every part of the text. Hints shapes are even displayed while picked.
 
 Like for the advanced editor, the rendition at the bottom can be updated by just running the operations. This way, you start with a blank panel and progressively add operations by typing a few characters for each. You then see the result of the operation as soon as you move to the next one, both in the text panel and (if you run operations) in the rendition. This is immediate and allows for a much more streamlined and effective user experience.
+
+Additionally, you can avoid adding a log to each operation and click the `Supply log` button to get all logs at once automatically generated from operations and added to them as features. You might then want to customize some of them, but in most cases they are already complete as they reflect the operation's syntax which is self explanatory.
