@@ -15,6 +15,7 @@ nav_order: 7
     - [Rendition](#rendition)
     - [Hyperdiplomatic Flavor Full Code](#hyperdiplomatic-flavor-full-code)
   - [Side by Side](#side-by-side)
+  - [Choosing your Strategy](#choosing-your-strategy)
 
 The Hydra system is designed to allow scholars get to the maximum level of granularity, up to a hyperdiplomatic digital representation, as this is the most complex one and once you are able to get to it, you can also stop before. So, this does not imply you have to get to that level. You can use Hydra as fit to your project, from a minimalist approach to a full-fledged hyperdiplomatic representation. Or, you can start with a minimalist level and later progressively enrich it with more information. The flavor you pick is up to you.
 
@@ -819,3 +820,26 @@ This table summarizes the operations of the two flavors sampled here:
 |                                              | 21 annotate first at 1 (21)    |
 
 There are 11 vs. 21 operations, but in both cases exactly the same 5 alteration stages, generated in slightly different ways and annotated with injected metadata. Alterations are just steps along a path leading to the next stage: here we are presenting two different paths, both leading through the same waypoints.
+
+## Choosing your Strategy
+
+So, if what we ultimately need is a set of alteration stages for each text one might ask what's the point of the yperdiplomatic choice. Even more generally, what's the point of this micro-genetic approach in defining text variations stemming from a single document? We carefully encode a sequence of operations generating alterations and stages even when all we need is those stages and we are not implying that operations were historically executed in that order.
+
+Anyway, VE, which is the case study for building Hydra, chose a hyperdiplomatic approach because:
+
+1. We design the model and its tooling for maximum flexibility and granularity. If a system can represent a hyperdiplomatic encoding natively, without workarounds or hacks, it reduces the risk of architectural dead ends when a project needs fine-grained genetic evidence. Reusable software is often stress-tested against extreme cases: if the model holds up there, it is more likely to generalize, though never automatically without trade-offs in authoring effort or editorial ergonomics. In Hydra, the hyperdiplomatic flavor is that upper bound, not a requirement. Scholars can pick a flavor suited to their goals, starting with a minimalist, text-only encoding, progressively enriching it, or stopping before full visual detail.
+   - **When text-only is enough:** Clean fair copies, large-scale collation focused on variants rather than page layout, or teams without the bandwidth to curate visual annotations are better served by a text-only flavor.
+   - **When hyperdiplomatic pays off:** Dense drafts with overlapping hands, ambiguous corrections, or paratextual marks, such as the Venetian Epigrams case study, where visual evidence helps justify editorial readings.
+
+2. Many of VE manuscripts are genuinely difficult to read, and deciphering their marks is an act of interpretation. A single stroke can support competing hypotheses. Hydra is built to hold logically distinct layers of evidence within one coherent model while keeping them separable for querying and display:
+   - **Surface evidence:** what is physically visible on the page;
+   - **Interpretation:** what a mark is taken to mean in relation to a specific change;
+   - **Textual consequence:** what alterations follow from that interpretation.
+
+   > In Hydra, marks act as evidence for operations, which is why the model can attach rendition features directly to an operation; for example, recording that replacing `;` with `:` corresponds visually to a stroke on `,` and a dot above. This separation is conceptual and analytical rather than decoupled storage: rendition attributes (`r_*`, such as hints, offsets, or scaling) ride on the operation chain so they can be filtered or omitted in a text-only view, even when they are not core philological claims themselves. Likewise, shifting from a text-only replacement (`replace yours with ours`) to a hyperdiplomatic framing (`delete y` or `replace een with ey`) changes the _granularity of the edit_, not the underlying stage texts.
+
+   Each operation transforms the text or its metadata along a chain built from a base text plus operations. Some resulting states are marked as alteration stages (versions), forming a document's constellation of versions, which can then be grouped with witnesses of the same epigram (an editorial abstraction).
+
+   Even when our focus is that constellation and comparing versions across snapshots, we still need the micro-genetic layer. A compact chain of operations acts as the **recipe** that produces the versions and preserves their provenance. Without it, authoring and manually maintaining standalone TEI-style documents for every state would much more costly, and would still leave the editorial relationships between witnesses implicit.
+
+   Crucially, encoding a sequence of operations does _not_ imply that Goethe (or any other scribe) executed every atomic edit in that order. At most, chronological claims apply to coarse alteration stages; individual edits are conventionally ordered (for instance, in reading order). It is safer to read the sequence as an analytical, information-adding progression: _a way to impose legible structure on dense revision states so readers can inspect how variants relate_.
