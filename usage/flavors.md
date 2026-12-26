@@ -828,13 +828,13 @@ So, if what we ultimately need is a set of alteration stages for each text one m
 Anyway, VE, which is the case study for building Hydra, chose a hyperdiplomatic approach because:
 
 1. We design the model and its tooling for maximum flexibility and granularity. If a system can represent a hyperdiplomatic encoding natively, without workarounds or hacks, it reduces the risk of architectural dead ends when a project needs fine-grained genetic evidence. Reusable software is often stress-tested against extreme cases: if the model holds up there, it is more likely to generalize, though never automatically without trade-offs in authoring effort or editorial ergonomics. In Hydra, the hyperdiplomatic flavor is that upper bound, not a requirement. Scholars can pick a flavor suited to their goals, starting with a minimalist, text-only encoding, progressively enriching it, or stopping before full visual detail.
-   - **When text-only is enough:** Clean fair copies, large-scale collation focused on variants rather than page layout, or teams without the bandwidth to curate visual annotations are better served by a text-only flavor.
-   - **When hyperdiplomatic pays off:** Dense drafts with overlapping hands, ambiguous corrections, or paratextual marks, such as the Venetian Epigrams case study, where visual evidence helps justify editorial readings.
+   - **When text-only is enough**: clean fair copies, large-scale collation focused on variants rather than page layout, or teams without the bandwidth to curate visual annotations are better served by a text-only flavor.
+   - **When hyperdiplomatic pays off**: dense drafts with overlapping hands, ambiguous corrections, or paratextual marks, such as the Venetian Epigrams case study, where visual evidence helps justify editorial readings.
 
 2. Many of VE manuscripts are genuinely difficult to read, and deciphering their marks is an act of interpretation. A single stroke can support competing hypotheses. Hydra is built to hold logically distinct layers of evidence within one coherent model while keeping them separable for querying and display:
-   - **Surface evidence:** what is physically visible on the page;
-   - **Interpretation:** what a mark is taken to mean in relation to a specific change;
-   - **Textual consequence:** what alterations follow from that interpretation.
+   - **Surface evidence**: what is physically visible on the page;
+   - **Interpretation**: what a mark is taken to mean in relation to a specific change;
+   - **Textual consequence**: what alterations follow from that interpretation.
 
    > In Hydra, marks act as evidence for operations, which is why the model can attach rendition features directly to an operation; for example, recording that replacing `;` with `:` corresponds visually to a stroke on `,` and a dot above. This separation is conceptual and analytical rather than decoupled storage: rendition attributes (`r_*`, such as hints, offsets, or scaling) ride on the operation chain so they can be filtered or omitted in a text-only view, even when they are not core philological claims themselves. Likewise, shifting from a text-only replacement (`replace yours with ours`) to a hyperdiplomatic framing (`delete y` or `replace een with ey`) changes the _granularity of the edit_, not the underlying stage texts.
 
